@@ -305,11 +305,14 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
 .gg{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.gg svg{width:100%;max-width:150px}.gg-v{font-size:19px;font-weight:800;font-family:var(--f-mono)}.gg b{font-size:13.5px;margin-top:2px}.gg span{font-size:11.5px;color:var(--muted)}
 .chk-viz{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:center}@media (max-width:480px){.chk-viz{grid-template-columns:1fr}}
 .mini-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.cols{width:100%;height:auto;display:block}.cols .cv{font-size:10px;fill:var(--fg);font-family:var(--f-mono)}.cols .ax{font-size:10px;fill:var(--muted)}
+.cols{width:100%;height:auto;max-height:230px;display:block;margin:0 auto}.cols .cv{font-size:10px;fill:var(--fg);font-family:var(--f-mono)}.cols .ax{font-size:10px;fill:var(--muted)}
 .stk{display:flex;height:16px;border-radius:99px;overflow:hidden;gap:2px;margin:10px 0}.stk i{display:block;min-width:4px}
 .stk-lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}.stk-lg span{display:flex;align-items:center;gap:5px}.stk-lg i{width:9px;height:9px;border-radius:50%;display:inline-block}.stk-lg b{color:var(--fg)}
 .big-n{font-size:26px;font-weight:800;font-family:var(--f-mono)}
 @media print{.dn-s circle,.gg path,.cols rect,.stk i,.dn-lg i,.stk-lg i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.gauges{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.rpb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--pandan-soft);border:1px solid var(--pandan)}.rpb-i{font-size:24px}.rpb>div{flex:1 1 200px;display:flex;flex-direction:column}.rpb span{font-size:13px;color:var(--muted)}
+@media print{.rp-ark{display:none!important}}
 </style>
 
 </head>
@@ -509,6 +512,7 @@ function render(){
   {const bs=document.getElementById('bdgSup');if(bs){const n=isAdmin?hutangItems().length:0;bs.hidden=!n;bs.textContent=n}}
   if(isAdmin&&!isOwner()&&view==='pengguna'){$('#main').innerHTML=`<h2>Untuk pemilik sahaja</h2><div class="panel empty">Pengguna dan PIN hanya boleh diurus oleh pemilik. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
   if(!isAdmin&&['ringkasan','laporan','senarai','gaji','jualan','log','supplier','hutang','pengguna'].includes(view)){$('#main').innerHTML=`<h2>Untuk admin sahaja</h2><div class="panel empty">Halaman ini hanya untuk pemilik dan Editor. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
+  if(isAdmin&&(view==='utama'||view==='laporan'))setTimeout(()=>autoArkib(false),800);
   ({todo:vTodo,aduan:vAduan,hutang:()=>{supMode='hutang';vSup()},kalendar:()=>mtEdit?vMtEdit():dcRun?vDC():vKal(),utama:vHome,laporan:vLaporan,pengguna:vUsers,supplier:()=>{supMode='dir';vSup()},tutup:vTutup,log:vLog,jualan:vJual,po:vPO,resit:vResit,ringkasan:vSum,senarai:vList,gaji:vGaji}[view]||vPO)();
 }
 
@@ -893,6 +897,14 @@ function readJ(){const o={date:jDate};['total','tunai','counted'].forEach(k=>{co
 
 /* ---------- utama & laporan ---------- */
 let rpP='bulan',rpFrom='',rpTo='';
+const arkib=()=>cfgL('config-reports');
+const mkLabel=mk=>{const [y,m]=mk.split('-').map(Number);return BULAN[m-1]+' '+y};
+function prevMk(){const d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth()-1,1)).slice(0,7)}
+function mkRange(mk){const [y,m]=mk.split('-').map(Number);return [mk+'-01',mk+'-'+z(new Date(y,m,0).getDate())]}
+function snapOf(mk){const [a,b]=mkRange(mk);const S=rpStats(a,b);return {mk,sales:S.sales,food:S.food,ck:S.ck,shop:S.shop,lab:S.lab,fix:S.fix,net:S.net,open:S.open,avg:S.avg,prime:pctOf(S.prime,S.sales),waste:S.waste,disc:S.discPct,chk:S.chkPct,ad:S.ad.length,td:S.tdDone,best:S.best?{d:S.best.d,v:S.best.sales}:null,at:new Date().toISOString(),by:me||null,text:rpText(S,mkLabel(mk))}}
+let arkibBusy=false;
+async function autoArkib(force){if(!isAdmin||!db||arkibBusy)return;const mk=prevMk();const L=arkib();if(!force&&L.some(x=>x.mk===mk))return;if(!force&&!Object.keys(jual).some(k=>k.startsWith(mk)))return;arkibBusy=true;
+  try{const sn=snapOf(mk);const list=[...L.filter(x=>x.mk!==mk),sn].sort((a,b)=>a.mk.localeCompare(b.mk)).slice(-36);await cfgSave('config-reports','9999-12-27',list,force?'Laporan bulanan dikemas kini':'Laporan bulanan dijana',`${mkLabel(mk)}: jualan ${fmtRM(sn.sales)}, untung ${fmtRM(sn.net)}`);if(view==='utama'||view==='laporan')render()}catch(e){}finally{arkibBusy=false}}
 const RP_P={minggu:'Minggu ini',mlepas:'Minggu lepas',bulan:'Bulan ini',blepas:'Bulan lepas',custom:'Pilih tarikh'};
 const HARI_PENUH=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
 const dayList=(a,b)=>{const o=[];for(let d=a;d<=b&&o.length<400;d=addDays(d,1))o.push(d);return o};
@@ -1012,6 +1024,10 @@ function vLaporan(){const [a,b]=rpRange();const S=rpStats(a,b);const len=S.days.
   </div>`;
   {const R=[];if(S.sales&&primeP>65)R.push(`Prime cost ${primeP.toFixed(0)}% — melebihi 65%. Semak harga ST Rosyam dan jadual staff.`);if(wasteP>5)R.push(`Pembaziran ${wasteP.toFixed(1)}% kos bahan — kurangkan qty PO untuk ${S.wst[0]?esc(S.wst[0].n):'lauk utama'}.`);if(S.discPct!=null&&S.discPct<90)R.push(`Disiplin data ${S.discPct.toFixed(0)}% — laporan kurang tepat. Pastikan manager isi setiap hari.`);if(S.chkMiss[0]&&S.chkMiss[0][1]>=3)R.push(`"${esc(S.chkMiss[0][0])}" kerap tertinggal (${S.chkMiss[0][1]}×) — briefing staff.`);if(S.adCat[0]&&S.adCat[0][1]>=2)R.push(`Aduan berulang: ${esc(S.adCat[0][0])} (${S.adCat[0][1]}×) — cari punca.`);if(HU[0]&&HU[0].age>14)R.push(`Hutang ${esc(HU[0].sup)} tertunggak ${HU[0].age} hari — bayar untuk jaga hubungan supplier.`);if(S.poDup)R.push(`${S.poDup} hari ada PO berganda — semak order berlebihan.`);if(S.mtLate.length)R.push(`${S.mtLate.length} penyelenggaraan lewat: ${S.mtLate.map(x=>esc(x.n)).join(', ')}.`);
    h+=`<h3>Perlu tindakan</h3><div class="panel rp-card">${R.length?`<ol class="rp-act">${R.map(x=>`<li>${x}</li>`).join('')}</ol>`:'<p style="margin:0">Semua petunjuk dalam had sihat ✓</p>'}</div>`}
+  {const A=arkib();if(A.length){h+=`<h2 class="rp-sec rp-ark">Arkib laporan bulanan</h2><p class="sub rp-ark" style="margin-top:-4px">Dijana automatik setiap 1hb. Tekan bulan untuk buka laporan penuh.</p>
+   ${A.length<2?'':`<div class="panel rp-card rp-ark">`+cols(A.slice(-12).map(x=>({n:mkLabel(x.mk).slice(0,3),v:x.sales,c:x.net>=0?'#1e6a3c':'#8e1f2e'})),fmtK)+`<div class="lg"><span><i class="k1"></i>Jualan bulanan (hijau = untung, merah = rugi)</span></div></div>`}
+   <div class="panel tbl rp-ark" style="margin-top:10px"><table><thead><tr><th>Bulan</th><th class="r">Jualan</th><th class="r">Untung</th><th class="r">Margin</th><th class="r">Prime cost</th><th class="r">Disiplin</th><th></th></tr></thead><tbody>${A.slice().reverse().map(x=>`<tr><td><b>${mkLabel(x.mk)}</b></td><td class="r num">${fmtRM(x.sales)}</td><td class="r num" style="color:${x.net>=0?'var(--pandan)':'var(--sambal)'}">${fmtRM(x.net)}</td><td class="r num">${pctOf(x.net,x.sales).toFixed(1)}%</td><td class="r num">${x.prime?x.prime.toFixed(0)+'%':'—'}</td><td class="r num">${x.disc==null?'—':x.disc.toFixed(0)+'%'}</td><td class="r"><button class="btn sm" data-a="openArkib" data-mk="${x.mk}">Buka</button></td></tr>`).join('')}</tbody></table></div>
+   ${rpP==='custom'&&rpFrom&&rpFrom.endsWith('-01')&&A.some(x=>x.mk===rpFrom.slice(0,7))?`<p class="rp-ark" style="margin-top:8px"><button class="chklnk" data-a="rgArkib" data-mk="${rpFrom.slice(0,7)}">↻ Jana semula arkib ${mkLabel(rpFrom.slice(0,7))} (kalau ada data dikemas kini)</button></p>`:''}`}}
   $('#main').innerHTML=h;window.__rpText=rpText(S,label);
   bar(`<button class="btn" data-a="rpCopy">Salin ringkasan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(window.__rpText)}">WhatsApp</a><button class="btn pri" data-a="rpPrint">Cetak / PDF</button>`)}
 function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const d=new Date();
@@ -1021,7 +1037,10 @@ function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const 
   const hr=d.getHours(),sal=hr<12?'Selamat pagi':hr<15?'Selamat tengah hari':hr<19?'Selamat petang':'Selamat malam';
   const card=(ok,title,desc,href,cta)=>`<a class="task ${ok?'ok':''}" href="${href}"><span class="tk">${ok?'✓':''}</span><span class="tx"><b>${title}</b><span>${desc}</span></span><span class="go">${cta} ›</span></a>`;
   const cuNote=cuT?`<div class="note" style="margin-top:10px">🏖 <b>Hari ini kedai cuti</b>${cutiMap()[t].n?' — '+esc(cutiMap()[t].n):''}.</div>`:cuTm?`<div class="note" style="margin-top:10px">🏖 <b>Esok kedai cuti</b>${cutiMap()[tm].n?' — '+esc(cutiMap()[tm].n):''}. Tak perlu PO untuk esok.</div>`:'';
-  let h=`<div class="hello"><h2>${sal}${S.user&&S.user.name?', '+esc(S.user.name):''}</h2><p class="sub">${HARI_PENUH[(d.getDay()+6)%7]}, ${dmy(t)}</p></div>${cuNote}
+  let rpB='';if(isAdmin){const mk=prevMk(),A=arkib().find(x=>x.mk===mk),dom=d.getDate(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+   if(A&&dom<=10)rpB=`<div class="rpb"><span class="rpb-i">📊</span><div><b>Laporan ${mkLabel(mk)} dah siap</b><span>Jualan ${fmtRM(A.sales)} · untung ${fmtRM(A.net)} (${pctOf(A.net,A.sales).toFixed(1)}%)</span></div><button class="btn sm pri" data-a="openArkib" data-mk="${mk}">Buka laporan</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(A.text||'')}">WhatsApp</a></div>`;
+   else if(dom>=dim-2){const [a]=mkRange(t.slice(0,7));const S=rpStats(a,t);rpB=`<div class="note" style="margin-top:10px">📊 Laporan ${mkLabel(t.slice(0,7))} akan dijana automatik pada 1hb. Disiplin data bulan ini <b>${S.discPct==null?'—':S.discPct.toFixed(0)+'%'}</b>${S.discPct!=null&&S.discPct<90?' — lengkapkan jualan, tutup kedai & kehadiran sebelum hujung bulan.':' ✓'}</div>`}}
+  let h=`<div class="hello"><h2>${sal}${S.user&&S.user.name?', '+esc(S.user.name):''}</h2><p class="sub">${HARI_PENUH[(d.getDay()+6)%7]}, ${dmy(t)}</p></div>${cuNote}${rpB}
   <h3>Tugas hari ini</h3><div class="tasks">
    ${cuTm&&!poTm.length?card(true,'PO ST Rosyam untuk esok','Esok kedai cuti — tiada PO diperlukan','#kalendar','Kalendar'):card(poTm.length,'PO ST Rosyam untuk esok',poTm.length?`${poTm.length} PO dah dihantar (${poTm.map(p=>p.no).join(', ')})`:'Belum ada PO untuk esok','#po',poTm.length?'Lihat':'Buat PO')}
    ${card(rsT.length,'Resit & invois',rsT.length?`${rsT.length} resit hari ini · ${fmtRM(rsT.reduce((s,r)=>s+(+r.total||0),0))}`:'Belum ada resit hari ini','#resit',rsT.length?'Tambah lagi':'Tambah resit')}
@@ -1242,6 +1261,8 @@ document.addEventListener('click',async e=>{
   if(a==='dcX'){dcRun=null;render();return}
   if(a==='dcAll'){const x0=mtList().find(y=>y.id===dcRun.id);const all=x0.chk.every(c=>dcRun.v[c.id]);x0.chk.forEach(c=>dcRun.v[c.id]=!all);dcRun.warn=false;render();return}
   if(a==='mtDone'){const list=mtList().map(x=>({...x}));const x=list.find(y=>y.id===b.dataset.id);if(!x)return;let extra='';if(b.dataset.fin){const miss=x.chk.filter(c=>!dcRun.v[c.id]);if(miss.length&&!dcRun.warn){dcRun.warn=true;render();return}extra='; checklist '+(x.chk.length-miss.length)+'/'+x.chk.length+(miss.length?' (tak dibuat: '+miss.map(c=>c.t).join(', ')+')':'');x._res={k:x.chk.length-miss.length,n:x.chk.length}}const prev=x.last;x.last=ymd(new Date());x.lastBy=me||null;x.next=null;x.done=[...(x.done||[]),{d:x.last,by:me||null,...(x._res?{r:x._res}:{})}].slice(-40);delete x._res;b.disabled=true;keepT();try{await mtSave(list,'Tutup: penyelenggaraan dibuat',x.n+' pada '+dmy(x.last)+(prev?' (sebelum ni '+dmy(prev)+')':'')+extra);dcRun=null;toast(x.n+' direkod');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
+  if(a==='openArkib'){const [x,y]=mkRange(b.dataset.mk);rpP='custom';rpFrom=x;rpTo=y;if(location.hash!=='#laporan')location.hash='laporan';else render();scrollTo(0,0);return}
+  if(a==='rgArkib'){const mk=b.dataset.mk;b.disabled=true;try{const sn=snapOf(mk);await cfgSave('config-reports','9999-12-27',[...arkib().filter(x=>x.mk!==mk),sn].sort((p,q)=>p.mk.localeCompare(q.mk)),'Laporan bulanan dikemas kini',mkLabel(mk));toast('Arkib dikemas kini');render()}catch(err){b.disabled=false;toast('Gagal: '+err.message)}return}
   if(a==='adF'){adF=b.dataset.k;render();return}
   if(a==='tdF'){todoF=b.dataset.k;render();return}
   if(a==='adSave'){const txt=$('#adT').value.trim();if(!txt){toast('Tulis apa aduan pelanggan');$('#adT').focus();return}const x={id:uid(),d:$('#adD').value||ymd(new Date()),ch:$('#adC').value,cat:$('#adK').value,lv:$('#adL').value,txt,act:$('#adA').value.trim(),st:'baru',by:me||null,at:new Date().toISOString()};b.disabled=true;try{await cfgSave('config-aduan','9999-12-29',[...aduanList(),x],'Aduan direkod',`${dmy(x.d)} · ${x.ch} · ${x.cat} (${AD_LV[x.lv]}): ${x.txt}`);toast('Aduan disimpan');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
