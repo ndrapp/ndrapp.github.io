@@ -255,6 +255,24 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
 .mt-r .pill{margin-left:auto}.mt-n{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}.mt-n span{font-size:12.5px;color:var(--muted)}
 .mt-e{flex-wrap:wrap}.mt-e>input{flex:1 1 180px}.mt-e label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 @media (min-width:1000px){.mt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mt .mt-r:nth-child(odd){border-right:1px solid var(--line)}}
+
+.kal-wrap{display:grid;gap:14px}@media (min-width:1000px){.kal-wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.kal-day{position:sticky;top:16px}}
+.kal{padding:12px}.kal-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.kal-top b{flex:1;text-align:center;font-family:var(--f-display);font-size:18px;order:0}.kal-top [data-n="1"]{order:1}.kal-top [data-a="calToday"]{order:2}
+.kal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.kal-dh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;font-weight:700;padding:2px 0 4px}
+.kal-c{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:92px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0;overflow:hidden}
+.kal-c:hover{border-color:var(--pandan)}.kal-c.out{opacity:.45}.kal-c.sel{border:2px solid var(--pandan);padding:4px;background:var(--pandan-soft)}
+.kal-n{font-size:13px;font-weight:700}.kal-c.today .kal-n{background:var(--sambal);color:#fff;border-radius:99px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.kal-ev{display:flex;flex-direction:column;gap:2px;min-width:0}.ev{font-style:normal;font-size:11px;line-height:1.25;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--bg);color:var(--fg)}
+.ev.late{background:var(--sambal-soft);color:var(--sambal);font-weight:600}.ev.due{background:#fdf0d5;color:#8a5a00;font-weight:600}.ev.plan{background:var(--bg);color:var(--muted)}.ev.done{background:var(--pandan-soft);color:var(--pandan)}.ev.more{background:none;color:var(--muted)}
+.kal-dots{display:none}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--muted)}.dot.late{background:var(--sambal)}.dot.due{background:#e0a100}.dot.plan{background:#b9b2a6}.dot.done{background:var(--pandan)}
+.kal-lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}.kal-lg span{display:flex;align-items:center;gap:5px}
+@media (max-width:700px){.kal-c{min-height:52px;align-items:center}.kal-ev{display:none}.kal-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.kal{padding:8px}.kal-g{gap:3px}}
+.kal-wrap{grid-template-columns:minmax(0,1fr)}@media (min-width:1000px){.kal-wrap{grid-template-columns:minmax(0,1fr) 320px}}.kd-add select,.kd-add input,.kd-add .btn{width:100%;min-width:0;box-sizing:border-box}.kal,.kal-day{min-width:0}
+.ev{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kal-day{padding:0}.kd-h{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid var(--line)}.kd-h span{font-size:13px;color:var(--muted)}
+.kd-r{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}.kd-r .mt-n{flex:1 1 160px}
+.kd-mv{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.kd-mv input{font-size:13px;padding:5px 6px}
+.kd-add{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--bg);border-radius:0 0 12px 12px}.kd-add b{font-size:13px}
 </style>
 
 </head>
@@ -268,6 +286,7 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
     <div class="grp"><span class="gl">Hari ini</span>
       <a href="#utama" data-v="utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Utama</a>
       <a href="#tutup" data-v="tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18M5 11V7a7 7 0 0 1 14 0v4M4 11l1 9h14l1-9"/></svg>Tutup Kedai</a>
+      <a href="#kalendar" data-v="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Kalendar</a>
     </div>
     <div class="grp"><span class="gl">Supplier</span>
       <a href="#po" data-v="po"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>PO ST Rosyam</a>
@@ -449,7 +468,7 @@ function render(){
   {const bs=document.getElementById('bdgSup');if(bs){const n=isAdmin?pos.filter(p=>!paidOf(p._id)).length+supOwed().length:0;bs.hidden=!n;bs.textContent=n}}
   if(isAdmin&&!isOwner()&&view==='pengguna'){$('#main').innerHTML=`<h2>Untuk pemilik sahaja</h2><div class="panel empty">Pengguna dan PIN hanya boleh diurus oleh pemilik. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
   if(!isAdmin&&['ringkasan','laporan','senarai','gaji','jualan','log','supplier','pengguna'].includes(view)){$('#main').innerHTML=`<h2>Untuk admin sahaja</h2><div class="panel empty">Halaman ini hanya untuk pemilik dan Editor. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
-  ({utama:vHome,laporan:vLaporan,pengguna:vUsers,supplier:vSup,tutup:vTutup,log:vLog,jualan:vJual,po:vPO,resit:vResit,ringkasan:vSum,senarai:vList,gaji:vGaji}[view]||vPO)();
+  ({kalendar:()=>mtEdit?vMtEdit():vKal(),utama:vHome,laporan:vLaporan,pengguna:vUsers,supplier:vSup,tutup:vTutup,log:vLog,jualan:vJual,po:vPO,resit:vResit,ringkasan:vSum,senarai:vList,gaji:vGaji}[view]||vPO)();
 }
 
 function vPO(){
@@ -614,11 +633,34 @@ const MT_DEF=[
  ['Deep clean: dinding & jubin berminyak',30],['Deep clean: hood & exhaust dapur',30],['Deep clean: kipas, lampu & siling',30],['Deep clean: stor barang kering & susun FIFO',30],['Deep clean: periuk besar & dandang (buang kerak)',30],['Deep clean: tong sampah besar & kawasan luar/longkang',30],['Deep clean: rice cooker & pemanas lauk',14],
  ['Pest control',30],['Servis aircond',90],['Tukar penapis air',90],['Semak hos & regulator gas',90],['Semak alat pemadam api',180]];
 function mtList(){const C=lebihan['config-maint'];if(C&&Array.isArray(C.list))return C.list;return MT_DEF.map(([n,e],i)=>({id:'m'+i,n,every:e,last:''}))}
-function mtDue(x){const t=ymd(new Date());if(!x.last)return{d:-9999,next:t};const next=addDays(x.last,+x.every||30);const d=Math.round((new Date(next+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);return{d,next}}
-function mtPill(x){const {d}=mtDue(x);if(!x.last)return `<span class="pill" style="background:var(--sambal-soft);color:var(--sambal)">Belum direkod</span>`;if(d<0)return `<span class="pill" style="background:var(--sambal-soft);color:var(--sambal)">Lewat ${-d} hari</span>`;if(d===0)return `<span class="pill" style="background:#fdf0d5;color:#8a5a00">Hari ini</span>`;if(d<=3)return `<span class="pill" style="background:#fdf0d5;color:#8a5a00">Lagi ${d} hari</span>`;return `<span class="pill sent">Lagi ${d} hari</span>`}
+function mtNext(x){return x.next||(x.last&&+x.every>0?addDays(x.last,+x.every):null)}
+function mtDue(x){const t=ymd(new Date());const next=mtNext(x);if(!next)return{d:null,next:null};const d=Math.round((new Date(next+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);return{d,next}}
+function mtPill(x){const {d}=mtDue(x);if(d===null)return `<span class="pill" style="background:var(--bg);color:var(--muted)">Belum dijadual</span>`;if(d<0)return `<span class="pill" style="background:var(--sambal-soft);color:var(--sambal)">Lewat ${-d} hari</span>`;if(d===0)return `<span class="pill" style="background:#fdf0d5;color:#8a5a00">Hari ini</span>`;if(d<=3)return `<span class="pill" style="background:#fdf0d5;color:#8a5a00">Lagi ${d} hari</span>`;return `<span class="pill sent">Lagi ${d} hari</span>`}
 async function mtSave(list,msg,detail){const o={date:'9999-12-30',list,by:me||null,at:new Date().toISOString()};await db.doc('lebihan/config-maint').set(o);lebihan['config-maint']=o;logIt(msg,detail)}
-function mtPanel(){const L=mtList().map(x=>({x,...mtDue(x)})).sort((a,b)=>a.d-b.d);const due=L.filter(o=>o.d<=3&&o.x.last);const unset=L.filter(o=>!o.x.last).length;
-  return `<div class="mt-h"><h3 style="margin:0">Jadual penyelenggaraan</h3><span>${due.length?`<b style="color:var(--sambal)">${due.length} perlu dibuat</b>`:'Semua ikut jadual ✓'}${isAdmin?` · <button class="chklnk" data-a="mtEdit">✎ Edit jadual</button>`:''}</span></div><div class="panel mt">`+(mtAll?L:due.length?due:[]).map(({x,next})=>`<div class="mt-r"><div class="mt-n"><b>${esc(x.n)}</b><span>Setiap ${x.every} hari · ${x.last?`terakhir ${dmy(x.last)}${x.lastBy?' oleh '+esc(who(x.lastBy)):''} · seterusnya ${dmy(next)}`:'tarikh terakhir belum direkod'}</span></div>${mtPill(x)}<button class="btn sm${mtDue(x).d<=3?' pri':''}" data-a="mtDone" data-id="${x.id}">✓ Dah buat</button></div>`).join('')+(!mtAll&&unset?`<div class="mt-r"><span class="sub" style="margin:0;flex:1">${unset} tugasan belum ada tarikh terakhir. ${isAdmin?'Isi sekali di <b>Edit jadual</b> supaya app boleh kira bila perlu buat.':'Minta manager isi tarikh di Edit jadual.'}</span>${isAdmin?'<button class="btn sm pri" data-a="mtEdit">Isi tarikh</button>':''}</div>`:'')+(!mtAll&&!due.length&&!unset?`<div class="mt-r"><span class="sub" style="margin:0">Tiada tugasan berkala dalam 3 hari ni ✓</span></div>`:'')+`</div>${L.length>due.length||mtAll?`<p style="margin:6px 0 0"><button class="chklnk" data-a="mtAll">${mtAll?'Tunjuk yang perlu dibuat sahaja':`Lihat semua jadual (${L.length})`}</button></p>`:''}`}
+function mtPanel(){const L=mtList().map(x=>({x,...mtDue(x)})).sort((a,b)=>(a.d??1e9)-(b.d??1e9));const due=L.filter(o=>o.d!==null&&o.d<=3);const unset=L.filter(o=>o.d===null).length;
+  return `<div class="mt-h"><h3 style="margin:0">Jadual penyelenggaraan</h3><span>${due.length?`<b style="color:var(--sambal)">${due.length} perlu dibuat</b>`:'Semua ikut jadual ✓'}· <a class="chklnk" href="#kalendar">📅 Kalendar</a></span></div><div class="panel mt">`+(mtAll?L:due.length?due:[]).map(({x,next})=>`<div class="mt-r"><div class="mt-n"><b>${esc(x.n)}</b><span>${+x.every>0?'Setiap '+x.every+' hari':'Sekali'}${x.last?` · terakhir ${dmy(x.last)}${x.lastBy?' oleh '+esc(who(x.lastBy)):''}`:''}${next?' · dijadual '+dmy(next):''}</span></div>${mtPill(x)}<button class="btn sm${mtDue(x).d<=3?' pri':''}" data-a="mtDone" data-id="${x.id}">✓ Dah buat</button></div>`).join('')+(!mtAll&&unset?`<div class="mt-r"><span class="sub" style="margin:0;flex:1">${unset} tugasan belum dijadual. ${isAdmin?'Tetapkan tarikh terus di kalendar.':'Minta manager jadualkan di kalendar.'}</span>${isAdmin?'<a class="btn sm pri" href="#kalendar">Buka kalendar</a>':''}</div>`:'')+(!mtAll&&!due.length&&!unset?`<div class="mt-r"><span class="sub" style="margin:0">Tiada tugasan berkala dalam 3 hari ni ✓</span></div>`:'')+`</div>${L.length>due.length||mtAll?`<p style="margin:6px 0 0"><button class="chklnk" data-a="mtAll">${mtAll?'Tunjuk yang perlu dibuat sahaja':`Lihat semua jadual (${L.length})`}</button></p>`:''}`}
+let calM=ymd(new Date()).slice(0,7),calSel=ymd(new Date());
+const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const mtShort=n=>n.replace(/^Deep clean:\s*/i,'');
+function mtOcc(x,a,b){const n0=mtNext(x);if(!n0)return[];const e=+x.every||0;const out=[n0];let n=n0;if(e>0){if(n<a)n=addDays(n,Math.ceil((new Date(a+'T00:00:00')-new Date(n+'T00:00:00'))/864e5/e)*e);let g=0;while(n<=b&&g++<60){out.push(n);n=addDays(n,e)}}return [...new Set(out)].filter(d=>d>=a&&d<=b)}
+function calMap(a,b){const m={};const t=ymd(new Date());mtList().forEach(x=>{const nx=mtNext(x);mtOcc(x,a,b).forEach(d=>{if(d<a||d>b)return;(m[d]=m[d]||[]).push({x,k:d===nx&&d<t?'late':d===nx&&d<=addDays(t,3)?'due':'plan'})});(x.done||[]).forEach(o=>{if(o.d>=a&&o.d<=b)(m[o.d]=m[o.d]||[]).push({x,k:'done',by:o.by})})});return m}
+function vKal(){const t=ymd(new Date());const [Y,M]=calM.split('-').map(Number);const first=calM+'-01';const dim=new Date(Y,M,0).getDate();const last=calM+'-'+z(dim);
+  const off=(new Date(first+'T00:00:00').getDay()+6)%7;const gA=addDays(first,-off);const cells=Math.ceil((off+dim)/7)*7;const gB=addDays(gA,cells-1);const m=calMap(gA,gB);
+  const late=mtList().filter(x=>{const d=mtDue(x).d;return d!==null&&d<0});const unsched=mtList().filter(x=>mtDue(x).d===null);
+  let h=`<h2>Kalendar penyelenggaraan</h2><p class="sub">Deep clean, pest control & servis. Tekan tarikh untuk lihat${isAdmin?' atau jadualkan tugasan':''}. Tugasan berulang muncul sendiri ikut kekerapan.</p>`;
+  if(late.length)h+=`<div class="note" style="background:var(--sambal-soft);color:var(--sambal)">⚠ ${late.length} tugasan lewat: ${late.map(x=>esc(mtShort(x.n))).join(', ')}</div>`;
+  h+=`<div class="kal-wrap"><div class="panel kal"><div class="kal-top"><button class="btn sm" data-a="calM" data-n="-1" aria-label="Bulan lepas">‹</button><b>${BULAN[M-1]} ${Y}</b><button class="btn sm" data-a="calM" data-n="1" aria-label="Bulan depan">›</button><button class="btn sm" data-a="calToday">Hari ini</button></div>
+   <div class="kal-g">${['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'].map(d=>`<div class="kal-dh">${d}</div>`).join('')}${[...Array(cells)].map((_,i)=>{const d=addDays(gA,i);const ev=m[d]||[];const out=d<first||d>last;
+     return `<button class="kal-c${out?' out':''}${d===t?' today':''}${d===calSel?' sel':''}" data-a="calSel" data-d="${d}"><span class="kal-n">${+d.slice(8)}</span><span class="kal-ev">${ev.slice(0,3).map(e=>`<i class="ev ${e.k}">${e.k==='done'?'✓ ':''}${esc(mtShort(e.x.n))}</i>`).join('')}${ev.length>3?`<i class="ev more">+${ev.length-3} lagi</i>`:''}</span><span class="kal-dots">${ev.slice(0,4).map(e=>`<i class="dot ${e.k}"></i>`).join('')}</span></button>`}).join('')}</div>
+   <div class="kal-lg"><span><i class="dot late"></i>Lewat</span><span><i class="dot due"></i>Perlu dibuat</span><span><i class="dot plan"></i>Dijadual</span><span><i class="dot done"></i>Siap</span></div></div>`;
+  // day panel
+  const ev=(calMap(calSel,calSel)[calSel]||[]);const di=new Date(calSel+'T00:00:00');
+  h+=`<div class="panel kal-day"><div class="kd-h"><b>${HARI_PENUH[(di.getDay()+6)%7]}, ${dmy(calSel)}</b><span>${ev.length?ev.length+' tugasan':'Tiada tugasan'}</span></div>`;
+  h+=ev.map(e=>{const x=e.x;return `<div class="kd-r ${e.k}"><i class="dot ${e.k}"></i><div class="mt-n"><b>${esc(x.n)}</b><span>${+x.every>0?'Setiap '+x.every+' hari':'Sekali'}${e.k==='done'?' · siap'+(e.by?' oleh '+esc(who(e.by)):''):e.k==='late'?' · lewat '+(-mtDue(x).d)+' hari':''}</span></div>${e.k==='late'||e.k==='due'||(e.k==='plan'&&calSel===mtNext(e.x))?`<button class="btn sm pri" data-a="mtDone" data-id="${x.id}">✓ Dah buat</button>`:''}${isAdmin&&e.k!=='done'?`<label class="kd-mv">Pindah<input type="date" data-mv="${x.id}" value="${calSel}"></label>`:''}</div>`}).join('');
+  if(isAdmin){h+=`<div class="kd-add"><b>Jadualkan pada ${dmy(calSel)}</b><select id="kaT"><option value="">— Pilih tugasan —</option>${unsched.length?`<optgroup label="Belum dijadual">${unsched.map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup>`:''}<optgroup label="Semua tugasan">${mtList().filter(x=>mtDue(x).d!==null).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup><option value="__new">+ Tugasan baru…</option></select><input id="kaN" placeholder="Nama tugasan baru, cth: Cuci tangki air" hidden><select id="kaE"><option value="">Ulang: ikut tugasan</option><option value="0">Sekali sahaja</option>${[7,14,30,60,90,180,365].map(n=>`<option value="${n}">Setiap ${n} hari</option>`).join('')}</select><button class="btn pri" data-a="calAdd">Jadualkan</button></div>`}
+  h+=`</div></div>`;
+  if(isAdmin)h+=`<p style="margin-top:12px"><button class="chklnk" data-a="mtEdit">✎ Urus senarai tugasan (nama, kekerapan, padam)</button></p>`;
+  $('#main').innerHTML=h;bar('')}
 function vMtEdit(){
   let h=`<h2>Edit jadual penyelenggaraan</h2><p class="sub">Isi kekerapan (hari) dan tarikh terakhir dibuat. App akan ingatkan 3 hari sebelum tarikh seterusnya.</p><div class="panel">`+mtEdit.map((x,i)=>`<div class="ce-row mt-e"><input data-me="n" data-ix="${i}" value="${esc(x.n)}" placeholder="cth: Pest control"><label>Setiap<input data-me="every" data-ix="${i}" inputmode="numeric" value="${x.every}" style="width:56px;text-align:center"> hari</label><label>Terakhir<input type="date" data-me="last" data-ix="${i}" value="${x.last||''}"></label><button class="btn sm warn" data-a="meRm" data-ix="${i}" aria-label="Buang">×</button></div>`).join('')+`</div><div class="actions" style="margin-top:12px"><button class="btn" data-a="meAdd">+ Tambah tugasan</button></div>`;
   $('#main').innerHTML=h;bar(`<span class="sub" style="margin:0">${mtEdit.length} tugasan</span><span style="display:flex;gap:8px"><button class="btn sm" data-a="meX">Batal</button><button class="btn pri" data-a="meSave">Simpan jadual</button></span>`)}
@@ -851,7 +893,7 @@ function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const 
    {const w0=mondayOf(d);const miss=dayList(w0,yd<w0?w0:yd).filter(x=>x<t&&jual[x]&&salesOf(jual[x])>0&&!attOn(x));if(miss.length)al.push(`<a href="#gaji">Kehadiran belum ditanda: ${miss.map(x=>HARI_PENUH[(new Date(x+'T00:00:00').getDay()+6)%7]).join(', ')}</a>`)}
    {const jm=dayList(addDays(t,-7),yd).filter(x=>!(jual[x]&&salesOf(jual[x])>0));if(jm.length)al.push(`<a href="#jualan">${jm.length} hari jualan belum diisi (7 hari lepas)</a>`)}
    if(al.length)h+=`<h3>Perlu perhatian</h3><div class="panel alerts">${al.map(x=>`<div>${x}</div>`).join('')}</div>`}
-  {const mdue=mtList().filter(x=>mtDue(x).d<=3&&x.last);const mnew=mtList().filter(x=>!x.last).length;if(mdue.length||mnew)h+=`<h3>Penyelenggaraan</h3><div class="panel alerts">${mdue.sort((a,b)=>mtDue(a).d-mtDue(b).d).map(x=>`<div><a href="#tutup">${esc(x.n)}</a> ${mtPill(x)}</div>`).join('')}${mnew?`<div><a href="#tutup">${mnew} tugasan belum ada tarikh terakhir</a> <span class="sub">— isi sekali di Tutup Kedai</span></div>`:''}</div>`}
+  {const mdue=mtList().filter(x=>{const d=mtDue(x).d;return d!==null&&d<=3});const mnew=mtList().filter(x=>mtDue(x).d===null).length;if(mdue.length||mnew)h+=`<h3>Penyelenggaraan</h3><div class="panel alerts">${mdue.sort((a,b)=>mtDue(a).d-mtDue(b).d).map(x=>`<div><a href="#kalendar">${esc(x.n)}</a> ${mtPill(x)}</div>`).join('')}${mnew&&isAdmin?`<div><a href="#kalendar">${mnew} tugasan belum dijadual</a> <span class="sub">— tetapkan di Kalendar</span></div>`:''}</div>`}
   $('#main').innerHTML=h;bar('')}
 
 function vSum(){
@@ -975,11 +1017,13 @@ document.addEventListener('input',e=>{
   if(t.dataset.eb&&editSup){const s=editSup[+t.dataset.ix];if(s&&s.items&&s.items[+t.dataset.bx])s.items[+t.dataset.bx][t.dataset.eb]=t.value}
   if(t.dataset.ew&&editW&&t.type!=='checkbox'){editW[+t.dataset.ix][t.dataset.ew]=t.value}
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',async e=>{
   if(e.target.id==='rpFrom'||e.target.id==='rpTo'){if(e.target.id==='rpFrom')rpFrom=e.target.value;else rpTo=e.target.value;render();return}
   const t=e.target;
   if(t.id==='poFor'){poFor=t.value;dupOK=null;render();return}
   if(t.dataset.tc&&tChk){tChk.v[t.dataset.tc]=t.checked;tWarn=false;keepT();render();return}
+  if(t.id==='kaT'){const n=$('#kaN');if(n){n.hidden=t.value!=='__new';if(!n.hidden)n.focus()}const x=mtList().find(y=>y.id===t.value);if(x&&$('#kaE'))$('#kaE').value='';return}
+  if(t.dataset.mv&&t.value){const list=mtList().map(x=>({...x}));const x=list.find(y=>y.id===t.dataset.mv);if(!x)return;const from=mtNext(x);x.next=t.value;try{await mtSave(list,'Tutup: tugasan dipindah',x.n+' dari '+dmy(from)+' ke '+dmy(t.value));calSel=t.value;calM=t.value.slice(0,7);toast('Dipindah ke '+dmy(t.value));render()}catch(err){toast('Gagal simpan: '+err.message)}return}
   if(t.dataset.ck){ckSel[t.dataset.ck]=t.checked;render();return}
   if(t.dataset.sp){supSel[t.dataset.sp]=t.checked;render();return}
   if(t.id==='rDate'){rDate=t.value||ymd(new Date());render()}
@@ -1039,7 +1083,13 @@ document.addEventListener('click',async e=>{
   if(a==='askDelPay'){delPay=id;render();return}
   if(a==='delPay'){const bp=bayarck.find(x=>x._id===id)||{};try{await db.doc('bayarck/'+id).delete();delPay=null;logIt('Bayaran CK dibatal','Minggu '+dmy(bp.weekStart).slice(0,5)+' · '+(bp.poIds||[]).length+' PO',bp.amount);toast('Bayaran dibatal')}catch(err){toast('Gagal: '+err.message)}return}
   if(a==='tDay'){tDate=addDays(tDate,+b.dataset.n);render();return}
-  if(a==='mtDone'){const list=mtList().map(x=>({...x}));const x=list.find(y=>y.id===b.dataset.id);if(!x)return;const prev=x.last;x.last=ymd(new Date());x.lastBy=me||null;b.disabled=true;keepT();try{await mtSave(list,'Tutup: penyelenggaraan dibuat',x.n+' pada '+dmy(x.last)+(prev?' (sebelum ni '+dmy(prev)+')':''));toast(x.n+' direkod');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
+  if(a==='mtDone'){const list=mtList().map(x=>({...x}));const x=list.find(y=>y.id===b.dataset.id);if(!x)return;const prev=x.last;x.last=ymd(new Date());x.lastBy=me||null;x.next=null;x.done=[...(x.done||[]),{d:x.last,by:me||null}].slice(-40);b.disabled=true;keepT();try{await mtSave(list,'Tutup: penyelenggaraan dibuat',x.n+' pada '+dmy(x.last)+(prev?' (sebelum ni '+dmy(prev)+')':''));toast(x.n+' direkod');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
+  if(a==='calM'){const [Y,M]=calM.split('-').map(Number);const d=new Date(Y,M-1+(+b.dataset.n),1);calM=ymd(d).slice(0,7);render();return}
+  if(a==='calToday'){calSel=ymd(new Date());calM=calSel.slice(0,7);render();return}
+  if(a==='calSel'){calSel=b.dataset.d;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);render();if(innerWidth<1000)document.querySelector('.kal-day')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='calAdd'){const id=$('#kaT').value,ev=$('#kaE').value;if(!id){toast('Pilih tugasan dulu');return}const list=mtList().map(x=>({...x}));let x;
+    if(id==='__new'){const n=$('#kaN').value.trim();if(!n){toast('Isi nama tugasan');$('#kaN').focus();return}x={id:uid(),n,every:ev===''?0:+ev,last:''};list.push(x)}else{x=list.find(y=>y.id===id);if(ev!=='')x.every=+ev}
+    x.next=calSel;b.disabled=true;try{await mtSave(list,'Tutup: tugasan dijadual',x.n+' pada '+dmy(calSel)+(+x.every>0?', ulang setiap '+x.every+' hari':', sekali'));toast(mtShort(x.n)+' dijadual '+dmy(calSel));render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
   if(a==='mtAll'){keepT();mtAll=!mtAll;render();return}
   if(a==='mtEdit'){keepT();mtEdit=mtList().map(x=>({...x}));render();scrollTo(0,0);return}
   if(mtEdit&&a&&a.startsWith('me')){
