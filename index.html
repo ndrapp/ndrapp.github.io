@@ -224,6 +224,12 @@ a.btn{text-decoration:none}
 @media print{body.pp>*:not(#poPrint){display:none!important}body.pp #poPrint{display:block}body.pp .podoc{border:0;font-size:13px}body.pp .pd-cat td,body.pp .pd-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 body.menu-open #bar{display:none}
 .gl{text-align:left}
+
+.prog{margin:18px 0 10px}.prog-t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.prog-t b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.prog-t span{font-size:13px;font-weight:600;color:var(--pandan)}
+.prog-b{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog-b i{display:block;height:100%;background:var(--pandan);border-radius:99px;transition:width .4s}
+.bar .in{flex-wrap:wrap}.dupw{flex:1 1 100%;font-size:13px;background:var(--sambal-soft);color:var(--sambal);padding:7px 10px;border-radius:8px}
+.row.noprice{background:var(--sambal-soft)}.row.noprice input[data-e="price"]{border-color:var(--sambal)}
+@media (max-width:999.98px){.brand{justify-content:flex-start}.brand .sync{display:none}body.menu-open .brand .sync{display:block;font-size:13px}}
 </style>
 
 </head>
@@ -363,7 +369,7 @@ const UNITS=['ketul','kg','g','bekas','tub','flask','paket','biji','ikat','liter
 const BASAH=['Kelapa parut','Santan','Telur','Timun','Ikan bilis','Kacang tanah','Beras','Daun pisang','Daun pandan','Cili kering','Bawang merah','Bawang putih','Halia','Serai','Minyak masak','Gula','Garam','Gas'];
 
 let assets=null, me=null, names={}, resits=[], rFile=null, rPreview='', rDate=ymd(new Date()), openR=null, delR=null;
-let db=null, catalog=[], pos=[], belian={}, qty={}, openPO=null, lastPO=null, confirmDel=null;
+let dupOK=null, db=null, catalog=[], pos=[], belian={}, qty={}, openPO=null, lastPO=null, confirmDel=null;
 let view=(location.hash||'#utama').slice(1);if(view==='belian')view='resit';
 let belDate=ymd(new Date());
 let poNote='', poFor=ymd(new Date(Date.now()+864e5));
@@ -431,7 +437,9 @@ function vPO(){
   h+=pos.length?pos.slice(0,40).map(cardPO).join(''):`<div class="empty">PO yang dijana akan muncul di sini.</div>`;
   h+=`</div>`;
   $('#main').innerHTML=h;
-  bar(`<span><b class="num">${picked.length}</b> item dipilih</span><span style="display:flex;gap:8px"><button class="btn sm" data-a="clear" ${picked.length?'':'disabled'}>Kosongkan</button><button class="btn pri" data-a="makePO" ${picked.length&&db?'':'disabled'}>Jana PO</button></span>`);
+  const exPO=pos.filter(x=>(x.forDate||x.date)===poFor);
+  if(exPO.length&&picked.length)$('#main').insertAdjacentHTML('beforeend','');
+  bar(`${exPO.length&&picked.length?`<div class="dupw">${dupOK===poFor?'<b>Pasti?</b> Tekan Jana PO sekali lagi untuk hantar PO <b>tambahan</b>.':`⚠ Dah ada <b>${exPO.map(x=>esc(x.no)).join(', ')}</b> untuk ${dmy(poFor)}. Elak order berganda.`}</div>`:''}<span><b class="num">${picked.length}</b> item dipilih</span><span style="display:flex;gap:8px"><button class="btn sm" data-a="clear" ${picked.length?'':'disabled'}>Kosongkan</button><button class="btn pri" data-a="makePO" ${picked.length&&db?'':'disabled'}>Jana PO</button></span>`);
 }
 let bayarsup=[], supSel={}, delSup=null, suppliers=[], editSup=null;
 const SUPCAT=['Central Kitchen','Packaging','Ayam & daging','Pasar basah','Barang kering','Minuman','Ais & gas','Kebersihan & operasi','Lain-lain'];
@@ -708,7 +716,7 @@ function rpText(S,label){const L=[`*Laporan Nasi Lemak DoReMi*`,`${label}: ${dmy
 function vLaporan(){const [a,b]=rpRange();const S=rpStats(a,b);const len=S.days.length;const P=rpStats(addDays(a,-len),addDays(a,-1));const label=RP_P[rpP];
   const kpi=(t,v,sub,d)=>`<div class="kpi"><div class="kt">${t}</div><div class="kv num">${v}</div><div class="ks">${sub}${d?' '+d:''}</div></div>`;
   const costs=[{n:'ST Rosyam',v:S.ck},{n:'Belian kedai (resit)',v:S.shop},{n:'Gaji',v:S.lab},{n:'Kos tetap (sewa, bil)',v:S.fix}];
-  const notes=[];if(S.missing)notes.push(`${S.missing} hari tiada rekod jualan`);if(S.unpriced)notes.push(`${S.unpriced} item ST Rosyam belum ada harga, jadi kos ST Rosyam kurang dari sebenar`);if(!S.npo&&S.sales)notes.push('tiada PO ST Rosyam direkod dalam tempoh ini');
+  const notes=[];if(S.missing)notes.push(`${S.missing} hari tiada rekod jualan`);if(S.unpriced)notes.push(`${S.unpriced} item ST Rosyam belum ada harga, jadi kos ST Rosyam kurang dari sebenar`);if(!S.npo&&S.sales)notes.push('tiada PO ST Rosyam direkod dalam tempoh ini');if(S.sales&&!S.lab)notes.push('gaji belum diisi (tanda kehadiran di tab Gaji), jadi untung nampak lebih tinggi');
   const maxWd=Math.max(...S.wd.map(x=>x.avg));
   let h=`<div class="rp-print-head"><div class="brandlogo"></div><div><b>Laporan Nasi Lemak DoReMi</b><br><span class="sub">${label} · ${dmy(a)} – ${dmy(b)} · dicetak ${dmy(ymd(new Date()))}</span></div></div>
   <div class="rp-tools"><h2>Laporan</h2><p class="sub">Ringkasan jualan, kos dan untung. Boleh cetak, simpan PDF atau hantar WhatsApp.</p>
@@ -738,6 +746,7 @@ function vLaporan(){const [a,b]=rpRange();const S=rpStats(a,b);const len=S.days.
   $('#main').innerHTML=h;window.__rpText=rpText(S,label);
   bar(`<button class="btn" data-a="rpCopy">Salin ringkasan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(window.__rpText)}">WhatsApp</a><button class="btn pri" data-a="rpPrint">Cetak / PDF</button>`)}
 function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const d=new Date();
+  const attOn=x=>{const W=weeks['w-'+mondayOf(new Date(x+'T00:00:00'))];return W?workers.filter(w=>+((W.att||{})[w.id]||{})[x]>0).length:0};const attT=isAdmin?attOn(t):0;
   const poTm=pos.filter(p=>(p.forDate||p.date)===tm),rsT=resits.filter(r=>r.date===t),tutupT=!!(lebihan[t]&&lebihan[t].at),jT=jual[t];
   const hr=d.getHours(),sal=hr<12?'Selamat pagi':hr<15?'Selamat tengah hari':hr<19?'Selamat petang':'Selamat malam';
   const card=(ok,title,desc,href,cta)=>`<a class="task ${ok?'ok':''}" href="${href}"><span class="tk">${ok?'✓':''}</span><span class="tx"><b>${title}</b><span>${desc}</span></span><span class="go">${cta} ›</span></a>`;
@@ -747,7 +756,10 @@ function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const 
    ${card(rsT.length,'Resit & invois',rsT.length?`${rsT.length} resit hari ini · ${fmtRM(rsT.reduce((s,r)=>s+(+r.total||0),0))}`:'Belum ada resit hari ini','#resit',rsT.length?'Tambah lagi':'Tambah resit')}
    ${card(tutupT,'Tutup kedai',tutupT?'Baki dan buang dah direkod':'Isi lepas tutup kedai','#tutup',tutupT?'Lihat':'Isi sekarang')}
    ${isAdmin?card(jT&&salesOf(jT)>0,'Jualan & tunai',jT&&salesOf(jT)>0?`Jualan ${fmtRM(salesOf(jT))}`:'Masukkan jualan dari FeedMe','#jualan',jT?'Lihat':'Isi jualan'):''}
+   ${isAdmin?card(attT,'Kehadiran staff',attT?`${attT} orang ditanda hadir hari ini`:'Tanda siapa kerja hari ini (untuk gaji)','#gaji',attT?'Lihat':'Tanda sekarang'):''}
   </div>`;
+  {const done=[poTm.length,rsT.length,tutupT].concat(isAdmin?[jT&&salesOf(jT)>0,attT]:[]);const k=done.filter(Boolean).length,n=done.length;
+   h=h.replace('<h3>Tugas hari ini</h3>',`<div class="prog"><div class="prog-t"><b>Tugas hari ini</b><span class="num">${k}/${n} siap${k===n?' · syabas! 🎉':''}</span></div><div class="prog-b"><i style="width:${Math.round(k/n*100)}%"></i></div></div>`)}
   if(isAdmin){const w0=mondayOf(d);const wEnd=(jual[t]&&salesOf(jual[t])>0)||w0===t?t:yd;const nd=dayList(w0,wEnd).length;const pw=addDays(w0,-7);const W=rpStats(w0,wEnd),PW=rpStats(pw,addDays(pw,nd-1));const M=rpStats(t.slice(0,8)+'01',t);
    const unchecked=resits.filter(r=>!r.checked).length,unpaid=pos.filter(p=>!paidOf(p._id)).length,unpriced=catalog.filter(i=>(i.src||'ck')==='ck'&&!(+i.price)).length;
    h+=`<h3>Prestasi</h3><div class="kpis">
@@ -757,6 +769,8 @@ function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const 
     <div class="kpi hero ${M.net>=0?'pos':'neg'}"><div class="kt">Untung bulan ini</div><div class="kv num">${fmtRM(M.net)}</div><div class="ks">margin ${pctOf(M.net,M.sales).toFixed(1)}%</div></div>
    </div><p style="margin:8px 0 0"><a href="#laporan" class="btn sm">Lihat laporan penuh ›</a></p>`;
    const al=[];if(unchecked)al.push(`<a href="#resit">${unchecked} resit belum disemak</a>`);if(unpaid)al.push(`<a href="#supplier">${unpaid} PO ST Rosyam belum dibayar</a>`);if(unpriced)al.push(`<a href="#senarai">${unpriced} item ST Rosyam tiada harga</a>`);
+   {const w0=mondayOf(d);const miss=dayList(w0,yd<w0?w0:yd).filter(x=>x<t&&jual[x]&&salesOf(jual[x])>0&&!attOn(x));if(miss.length)al.push(`<a href="#gaji">Kehadiran belum ditanda: ${miss.map(x=>HARI_PENUH[(new Date(x+'T00:00:00').getDay()+6)%7]).join(', ')}</a>`)}
+   {const jm=dayList(addDays(t,-7),yd).filter(x=>!(jual[x]&&salesOf(jual[x])>0));if(jm.length)al.push(`<a href="#jualan">${jm.length} hari jualan belum diisi (7 hari lepas)</a>`)}
    if(al.length)h+=`<h3>Perlu perhatian</h3><div class="panel alerts">${al.map(x=>`<div>${x}</div>`).join('')}</div>`}
   $('#main').innerHTML=h;bar('')}
 
@@ -816,7 +830,8 @@ function vSum(){
 function vList(){
   const list=editCat||catalog.map(i=>({...i}));editCat=list;
   let h=`<h2>Tetapan item</h2><p class="sub">Item <b>ST Rosyam</b> muncul dalam borang PO. Item <b>Beli di kedai</b> jadi cadangan dalam Resit Kedai. Isi <b>harga seunit</b> item ST Rosyam supaya kos PO dapat dikira. Guna unit sebenar (ketul, kg, bekas), bukan RM — supaya boleh banding dari hari ke hari.</p><div class="panel">`;
-  h+=list.map((i,ix)=>`<div class="row" style="flex-wrap:wrap"><input style="flex:2 1 160px" id="ln-${i.id}" data-e="name" data-ix="${ix}" value="${esc(i.name)}"><label class="f" style="flex-direction:row;align-items:center;gap:4px">RM<input style="width:72px" id="lp-${i.id}" data-e="price" data-ix="${ix}" inputmode="decimal" value="${i.price??''}" placeholder="seunit"></label><select id="lu-${i.id}" data-e="unit" data-ix="${ix}">${UNITS.map(u=>`<option${u===i.unit?' selected':''}>${u}</option>`).join('')}</select><select id="ls-${i.id}" data-e="src" data-ix="${ix}" aria-label="Sumber">${Object.entries(SRC).map(([k,v])=>`<option value="${k}"${k===(i.src||'ck')?' selected':''}>${v}</option>`).join('')}</select><select id="lc-${i.id}" data-e="cat" data-ix="${ix}">${CATS.map(c=>`<option${c===i.cat?' selected':''}>${c}</option>`).join('')}</select><button class="btn sm warn" data-a="rmItem" data-ix="${ix}" aria-label="Buang">×</button></div>`).join('')||'<div class="empty">Tiada item.</div>';
+  const np=list.filter(i=>(i.src||'ck')==='ck'&&!(+i.price)).length;if(np)h=h.replace('<div class="panel">',`<div class="note">⚠ ${np} item ST Rosyam belum ada harga (ditanda merah). Isi supaya kos & untung tepat.</div><div class="panel">`);
+  h+=list.map((i,ix)=>`<div class="row${(i.src||'ck')==='ck'&&!(+i.price)?' noprice':''}" style="flex-wrap:wrap"><input style="flex:2 1 160px" id="ln-${i.id}" data-e="name" data-ix="${ix}" value="${esc(i.name)}"><label class="f" style="flex-direction:row;align-items:center;gap:4px">RM<input style="width:72px" id="lp-${i.id}" data-e="price" data-ix="${ix}" inputmode="decimal" value="${i.price??''}" placeholder="seunit"></label><select id="lu-${i.id}" data-e="unit" data-ix="${ix}">${UNITS.map(u=>`<option${u===i.unit?' selected':''}>${u}</option>`).join('')}</select><select id="ls-${i.id}" data-e="src" data-ix="${ix}" aria-label="Sumber">${Object.entries(SRC).map(([k,v])=>`<option value="${k}"${k===(i.src||'ck')?' selected':''}>${v}</option>`).join('')}</select><select id="lc-${i.id}" data-e="cat" data-ix="${ix}">${CATS.map(c=>`<option${c===i.cat?' selected':''}>${c}</option>`).join('')}</select><button class="btn sm warn" data-a="rmItem" data-ix="${ix}" aria-label="Buang">×</button></div>`).join('')||'<div class="empty">Tiada item.</div>';
   h+=`</div><div class="actions"><button class="btn" data-a="addItem">+ Tambah item</button></div>`;
   $('#main').innerHTML=h;
   bar(`<span class="sub" style="margin:0">${list.length} item</span><span style="display:flex;gap:8px"><button class="btn sm" data-a="resetList">Batal</button><button class="btn pri" data-a="saveList" ${db?'':'disabled'}>Simpan senarai</button></span>`);
@@ -859,6 +874,10 @@ function saveWeek(now){const id='w-'+gWeek;dirtyWeek=id;clearTimeout(saveT);save
 async function logIt(action,detail,amount){if(!db||!me)return;try{await db.collection('log').add({at:new Date().toISOString(),by:me,action,detail:String(detail||''),amount:amount==null||isNaN(amount)?null:+(+amount).toFixed(2)})}catch(e){}}
 const who=id=>names[id]||(id===me?'Anda':'Seseorang');
 async function resolveNames(){const u=window.__user;if(!u)return;const all=[...resits.map(r=>r.by),...pos.map(p=>p.by),...Object.values(lebihan).map(l=>l.by),...Object.values(logs).map(l=>l.by)];const ids=[...new Set(all.filter(x=>x&&!(x in names)))];if(!ids.length)return;try{const ps=await u.profiles(ids);let ch=false;ids.forEach(id=>{const n=ps?.[id]?.name||'';if(names[id]!==n){names[id]=n;ch=true}});if(ch&&['resit','po','log','tutup'].includes(view)&&!document.activeElement?.closest?.('#main input'))render()}catch(e){}}
+function canonSup(v){const raw=(v||'').replace(/\s+/g,' ').trim();if(!raw)return '';const k=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');const key=k(raw);
+  const names=[...new Set(suppliers.map(x=>x.name).concat(resits.map(r=>r.supplier||r.sup||'')).filter(Boolean))];
+  const ex=names.find(n=>k(n)===key);if(ex)return ex;
+  const sup=suppliers.map(x=>x.name).filter(Boolean).find(n=>key.length>=4&&(k(n).startsWith(key)||key.startsWith(k(n))&&k(n).length>=4));return sup||raw.replace(/\b\w/g,c=>c.toUpperCase())}
 function bar(html){$('#bar').hidden=!html;$('#barIn').innerHTML=html}
 
 /* ---------- events ---------- */
@@ -877,7 +896,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='rpFrom'||e.target.id==='rpTo'){if(e.target.id==='rpFrom')rpFrom=e.target.value;else rpTo=e.target.value;render();return}
   const t=e.target;
-  if(t.id==='poFor')poFor=t.value;
+  if(t.id==='poFor'){poFor=t.value;dupOK=null;render();return}
   if(t.dataset.ck){ckSel[t.dataset.ck]=t.checked;render();return}
   if(t.dataset.sp){supSel[t.dataset.sp]=t.checked;render();return}
   if(t.id==='rDate'){rDate=t.value||ymd(new Date());render()}
@@ -904,6 +923,7 @@ document.addEventListener('click',async e=>{
   if(a==='received'){try{await db.doc('po/'+id).update({status:'done',receivedAt:new Date().toISOString()});logIt('PO diterima',(pos.find(x=>x._id===id)||{}).no||id);toast('Ditanda diterima')}catch(err){toast('Gagal simpan: '+err.message)}return}
   if(a==='makePO'){
     const lines=catalog.filter(i=>(i.src||'ck')==='ck'&&+qty[i.id]>0).map(i=>({id:i.id,name:i.name,unit:i.unit,qty:+qty[i.id],price:+i.price||0}));if(!lines.length)return;
+    {const ex=pos.filter(x=>(x.forDate||x.date)===poFor);if(ex.length&&dupOK!==poFor){dupOK=poFor;render();return}}dupOK=null;
     const today=ymd(new Date());const n=pos.filter(p=>p.date===today).length+1;
     const p={no:'PO-'+today.replace(/-/g,'').slice(2)+'-'+z(n),date:today,forDate:poFor,note:poNote.trim(),lines,status:'sent',by:me||null,createdAt:new Date().toISOString()};
     b.disabled=true;
@@ -959,7 +979,7 @@ document.addEventListener('click',async e=>{
   if(a==='askDelR'){delR=id;render();return}
   if(a==='delR'){const rr=resits.find(x=>x._id===id)||{};try{await db.doc('resit/'+id).delete();logIt('Resit dipadam',(rr.supplier||'Kedai')+' '+dmy(rr.date),rr.total);delR=null;toast('Resit dipadam')}catch(err){toast('Gagal padam: '+err.message)}return}
   if(a==='addResit'){
-    const tot=$('#rTot').value.replace(',','.').replace(/^rm\s*/i,'');const sup=$('#rSup').value.trim();
+    const tot=$('#rTot').value.replace(',','.').replace(/^rm\s*/i,'');const sup=canonSup($('#rSup').value);
     if(tot===''||!(+tot>=0)){toast('Isi jumlah resit');$('#rTot').focus();return}
     if(assets&&!rFile){toast('Ambil atau pilih gambar resit dulu');return}
     if($('#rPay').value==='kredit'&&!sup){toast('Isi nama supplier untuk hutang');$('#rSup').focus();return}
