@@ -246,6 +246,9 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
 .sc-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.sc-st div{background:var(--bg);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column}.sc-st span{font-size:11px;color:var(--muted)}.sc-st b{font-size:16px}
 .sc-st b{white-space:nowrap}@media (max-width:560px){.sc-st b{font-size:13.5px}.sc-st div{padding:7px 8px}}
 .sc-it{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sc-it span{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 9px}.sc-it i{font-style:normal;color:var(--muted)}
+
+.chklnk{background:none;border:0;padding:0;font:inherit;color:var(--pandan);font-weight:700;cursor:pointer;text-decoration:underline}
+@media (max-width:999.98px){.chkgrid{grid-template-columns:minmax(0,1fr)}}.chk{min-width:0}.ce-c{flex:1;min-width:0;font-weight:700}.ce-row .btn,.chk-h .btn{flex:none}.ce-row{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}.ce-row:last-child{border:0}.ce-row>span{width:18px;color:var(--muted);font-size:13px}.ce-row input{flex:1;min-width:0}
 </style>
 
 </head>
@@ -592,13 +595,20 @@ async function shrink(file){
 
 /* ---------- tutup kedai (lebihan) ---------- */
 function bakiOf(id){const keys=Object.keys(lebihan).filter(k=>k<=ymd(new Date())).sort().reverse();for(const k of keys.slice(0,2)){const l=lebihan[k].lines?.[id];if(l&&l.baki!==undefined&&l.baki!=='')return l.baki}return null}
-const TCHK=[['Kebersihan',['Dapur & tungku gas dilap bersih','Lantai disapu & dimop','Meja, kerusi & kaunter dilap','Pinggan, periuk & bekas lauk dicuci','Sinki & longkang bersih, tiada sisa makanan','Sampah dibuang, tong dicuci & beg baru dipasang']],
+const TCHK_DEF=[['Kebersihan',['Dapur & tungku gas dilap bersih','Lantai disapu & dimop','Meja, kerusi & kaunter dilap','Pinggan, periuk & bekas lauk dicuci','Sinki & longkang bersih, tiada sisa makanan','Sampah dibuang, tong dicuci & beg baru dipasang']],
  ['Makanan & stok',['Lauk baki disimpan bertutup dalam peti sejuk','Nasi & lauk basi dibuang (rekod di bawah)','Peti sejuk & freezer tertutup rapat, suhu okay','Barang yang hampir habis dah dimaklumkan untuk PO']],
  ['Keselamatan',['Gas ditutup di kepala tong','Dapur, rice cooker & periuk elektrik dimatikan','Kipas, lampu & aircond ditutup','Pintu belakang & tingkap dikunci','Grill & pintu depan dikunci']],
  ['Tunai & sistem',['Duit laci dikira & diisi di Jualan & Tunai','Float ditinggal dalam laci','Closing FeedMe dibuat']]];
-const TCHK_ALL=TCHK.flatMap(([c,its],ci)=>its.map((t,ti)=>({id:'c'+ci+'_'+ti,c,t})));
+function chkDef(){const C=lebihan['config-checklist'];if(C&&Array.isArray(C.list)&&C.list.length)return C.list;return TCHK_DEF.map(([c,its],ci)=>({c,items:its.map((t,ti)=>({id:'c'+ci+'_'+ti,t}))}))}
+const chkAll=()=>chkDef().flatMap(g=>g.items.map(x=>({...x,c:g.c})));
+let chkEdit=null;
 let supEdit=false,tChk=null,tWarn=false;
 function keepT(){const L=lebihan[tDate]=lebihan[tDate]||{date:tDate};const ln={};document.querySelectorAll('[data-t]').forEach(inp=>{const v=inp.value.replace(',','.').trim();if(v==='')return;(ln[inp.dataset.id]=ln[inp.dataset.id]||{})[inp.dataset.t]=v});if(document.querySelector('[data-t]'))L.lines=ln;const n=document.getElementById('t-note');if(n)L.note=n.value}
+function vChkEdit(){
+  let h=`<h2>Edit checklist tutup kedai</h2><p class="sub">Tukar ayat, tambah atau buang perkara. Perubahan terpakai untuk semua staff mulai sekarang dan direkod dalam Log.</p><div class="chkgrid">`+chkEdit.map((g,gi)=>`<div class="panel chk"><div class="chk-h"><input class="ce-c" data-ce="c" data-gi="${gi}" value="${esc(g.c)}" placeholder="Nama bahagian" aria-label="Nama bahagian"><button class="btn sm warn" data-a="ceRmG" data-gi="${gi}" aria-label="Buang bahagian">Buang bahagian</button></div>`+g.items.map((x,ii)=>`<div class="ce-row"><span class="num">${ii+1}</span><input data-ce="t" data-gi="${gi}" data-ii="${ii}" value="${esc(x.t)}" placeholder="cth: Lantai dimop"><button class="btn sm" data-a="ceUp" data-gi="${gi}" data-ii="${ii}" aria-label="Naik" ${ii?'':'disabled'}>↑</button><button class="btn sm warn" data-a="ceRm" data-gi="${gi}" data-ii="${ii}" aria-label="Buang">×</button></div>`).join('')+`<div class="ce-row"><button class="btn sm" data-a="ceAdd" data-gi="${gi}">+ Tambah perkara</button></div></div>`).join('')+`</div><div class="actions" style="margin-top:12px"><button class="btn" data-a="ceAddG">+ Tambah bahagian</button><button class="btn" data-a="ceReset">Guna senarai asal</button></div>`;
+  $('#main').innerHTML=h;
+  bar(`<span class="sub" style="margin:0">${chkEdit.reduce((a,g)=>a+g.items.length,0)} perkara · ${chkEdit.length} bahagian</span><span style="display:flex;gap:8px"><button class="btn sm" data-a="ceX">Batal</button><button class="btn pri" data-a="ceSave">Simpan checklist</button></span>`);
+}
 function vTutup(){
   const ck=catalog.filter(i=>(i.src||'ck')==='ck');const L=lebihan[tDate]||{};const lines=L.lines||{};
   let wasteRM=0;Object.entries(lines).forEach(([id,l])=>{const it=catalog.find(i=>i.id===id);wasteRM+=(+l.buang||0)*(+it?.price||0)});
@@ -606,8 +616,9 @@ function vTutup(){
   <div class="wk"><button class="btn sm" data-a="tDay" data-n="-1">‹ Semalam</button><b>${dmy(tDate)}</b><button class="btn sm" data-a="tDay" data-n="1">Esok ›</button></div>
   ${L.at?`<p class="sub">Direkod oleh ${esc(who(L.by))}, ${new Date(L.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}${isAdmin&&wasteRM?` · nilai dibuang <b class="num" style="color:var(--sambal)">${rm(wasteRM)}</b>`:''}</p>`:''}`;
   if(!tChk||tChk.d!==tDate){tChk={d:tDate,v:{...(L.chk||{})}}}
-  const nk=TCHK_ALL.filter(x=>tChk.v[x.id]).length,NT=TCHK_ALL.length;
-  h+=`<div class="prog"><div class="prog-t"><b>1 · Checklist sebelum tutup</b><span class="num">${nk}/${NT} siap</span></div><div class="prog-b"><i style="width:${Math.round(nk/NT*100)}%"></i></div></div><div class="chkgrid">`+TCHK.map(([c,its],ci)=>{const ids=its.map((_,ti)=>'c'+ci+'_'+ti);const k=ids.filter(x=>tChk.v[x]).length;return `<div class="panel chk"><div class="chk-h"><b>${c}</b><span class="num${k===ids.length?' ok':''}">${k}/${ids.length}</span><button class="btn sm" data-a="tAll" data-c="${ci}">${k===ids.length?'Kosongkan':'Tanda semua'}</button></div>`+its.map((t,ti)=>{const id='c'+ci+'_'+ti;return `<label class="chk-i${tChk.v[id]?' on':''}"><input type="checkbox" data-tc="${id}" ${tChk.v[id]?'checked':''}><span>${esc(t)}</span></label>`}).join('')+`</div>`}).join('')+`</div><h3 style="margin-top:22px">2 · Baki &amp; buang lauk</h3>`;
+  if(chkEdit){vChkEdit();return}
+  const nk=chkAll().filter(x=>tChk.v[x.id]).length,NT=chkAll().length;
+  h+=`<div class="prog"><div class="prog-t"><b>1 · Checklist sebelum tutup</b><span class="num">${nk}/${NT} siap${isAdmin?` · <button class="chklnk" data-a="chkEdit">✎ Edit checklist</button>`:''}</span></div><div class="prog-b"><i style="width:${Math.round(nk/NT*100)}%"></i></div></div><div class="chkgrid">`+chkDef().map(({c,items:its},ci)=>{const ids=its.map(x=>x.id);const k=ids.filter(x=>tChk.v[x]).length;return `<div class="panel chk"><div class="chk-h"><b>${esc(c)}</b><span class="num${k===ids.length?' ok':''}">${k}/${ids.length}</span><button class="btn sm" data-a="tAll" data-c="${ci}">${k===ids.length?'Kosongkan':'Tanda semua'}</button></div>`+its.map(({id,t})=>{return `<label class="chk-i${tChk.v[id]?' on':''}"><input type="checkbox" data-tc="${id}" ${tChk.v[id]?'checked':''}><span>${esc(t)}</span></label>`}).join('')+`</div>`}).join('')+`</div><h3 style="margin-top:22px">2 · Baki &amp; buang lauk</h3>`;
   CATS.forEach(c=>{const its=ck.filter(i=>(i.cat||'Lain-lain')===c);if(!its.length)return;
     h+=`<h4 class="sub" style="margin:12px 0 6px;font-weight:600">${catLabel(c)}</h4><div class="panel"><div class="row" style="font-size:12px;color:var(--muted);padding-block:6px"><div class="name"></div><div style="width:76px;text-align:center">Baki</div><div style="width:76px;text-align:center">Buang</div><div class="unit"></div></div>`+its.map(i=>{const l=lines[i.id]||{};return `<div class="row${(+l.buang)>0?' on':''}" style="${(+l.buang)>0?'background:var(--sambal-soft)':''}"><div class="name">${esc(i.name)}</div><input style="width:76px;text-align:center" class="num" id="tb-${i.id}" data-t="baki" data-id="${i.id}" inputmode="decimal" value="${l.baki??''}" placeholder="0"><input style="width:76px;text-align:center" class="num" id="tw-${i.id}" data-t="buang" data-id="${i.id}" inputmode="decimal" value="${l.buang??''}" placeholder="0"><div class="unit">${esc(i.unit)}</div></div>`}).join('')+`</div>`});
   if(!ck.length)h+=`<div class="panel empty">Tiada item ST Rosyam.</div>`;
@@ -800,7 +811,7 @@ function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const 
   <h3>Tugas hari ini</h3><div class="tasks">
    ${card(poTm.length,'PO ST Rosyam untuk esok',poTm.length?`${poTm.length} PO dah dihantar (${poTm.map(p=>p.no).join(', ')})`:'Belum ada PO untuk esok','#po',poTm.length?'Lihat':'Buat PO')}
    ${card(rsT.length,'Resit & invois',rsT.length?`${rsT.length} resit hari ini · ${fmtRM(rsT.reduce((s,r)=>s+(+r.total||0),0))}`:'Belum ada resit hari ini','#resit',rsT.length?'Tambah lagi':'Tambah resit')}
-   ${card(tutupT,'Tutup kedai',tutupT?`Checklist ${TCHK_ALL.filter(x=>(lebihan[t].chk||{})[x.id]).length}/${TCHK_ALL.length} · baki & buang direkod`:`Checklist ${TCHK_ALL.length} perkara + baki lauk`,'#tutup',tutupT?'Lihat':'Mula checklist')}
+   ${card(tutupT,'Tutup kedai',tutupT?`Checklist ${chkAll().filter(x=>(lebihan[t].chk||{})[x.id]).length}/${chkAll().length} · baki & buang direkod`:`Checklist ${chkAll().length} perkara + baki lauk`,'#tutup',tutupT?'Lihat':'Mula checklist')}
    ${isAdmin?card(jT&&salesOf(jT)>0,'Jualan & tunai',jT&&salesOf(jT)>0?`Jualan ${fmtRM(salesOf(jT))}`:'Masukkan jualan dari FeedMe','#jualan',jT?'Lihat':'Isi jualan'):''}
    ${isAdmin?card(attT,'Kehadiran staff',attT?`${attT} orang ditanda hadir hari ini`:'Tanda siapa kerja hari ini (untuk gaji)','#gaji',attT?'Lihat':'Tanda sekarang'):''}
   </div>`;
@@ -935,6 +946,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.j){liveJ()}
   if(t.dataset.g){const W=wkDoc();const a=W.adj[t.dataset.w]||(W.adj[t.dataset.w]={});a[t.dataset.g]=t.dataset.g==='note'?t.value:(+t.value.replace(',','.')||0);{const ww=workers.find(x=>x.id===t.dataset.w);const tag=(ww?ww.name:'')+' '+({plus:'tambahan',minus:'potongan',note:'nota'}[t.dataset.g]);pendingLog=pendingLog.filter(x=>!x.startsWith(tag+':'));pendingLog.push(tag+': '+(t.dataset.g==='note'?t.value:rm(a[t.dataset.g])))}refreshRow(t.dataset.w);saveWeek()}
   if(t.dataset.fx&&fxEdit){fxEdit.items[+t.dataset.ix][t.dataset.fx]=t.value;const e=document.getElementById('fxTot');if(e)e.textContent=rm(fxEdit.items.reduce((s,x)=>s+(+String(x.amount).replace(',','.')||0),0))}
+  if(t.dataset.ce&&chkEdit){const g=chkEdit[+t.dataset.gi];if(t.dataset.ce==='c')g.c=t.value;else g.items[+t.dataset.ii].t=t.value}
   if(t.dataset.es&&editSup){editSup[+t.dataset.ix][t.dataset.es]=t.value}
   if(t.dataset.eb&&editSup){const s=editSup[+t.dataset.ix];if(s&&s.items&&s.items[+t.dataset.bx])s.items[+t.dataset.bx][t.dataset.eb]=t.value}
   if(t.dataset.ew&&editW&&t.type!=='checkbox'){editW[+t.dataset.ix][t.dataset.ew]=t.value}
@@ -1003,9 +1015,21 @@ document.addEventListener('click',async e=>{
   if(a==='askDelPay'){delPay=id;render();return}
   if(a==='delPay'){const bp=bayarck.find(x=>x._id===id)||{};try{await db.doc('bayarck/'+id).delete();delPay=null;logIt('Bayaran CK dibatal','Minggu '+dmy(bp.weekStart).slice(0,5)+' · '+(bp.poIds||[]).length+' PO',bp.amount);toast('Bayaran dibatal')}catch(err){toast('Gagal: '+err.message)}return}
   if(a==='tDay'){tDate=addDays(tDate,+b.dataset.n);render();return}
-  if(a==='tAll'){const ci=+b.dataset.c;const ids=TCHK[ci][1].map((_,ti)=>'c'+ci+'_'+ti);const all=ids.every(x=>tChk.v[x]);ids.forEach(x=>tChk.v[x]=!all);keepT();render();return}
-  if(a==='saveT'){const nk0=TCHK_ALL.filter(x=>tChk&&tChk.v[x.id]).length;if(nk0<TCHK_ALL.length&&!tWarn){tWarn=true;keepT();render();return}tWarn=false;const lines={};document.querySelectorAll('[data-t]').forEach(inp=>{const v=inp.value.replace(',','.').trim();if(v==='')return;(lines[inp.dataset.id]=lines[inp.dataset.id]||{})[inp.dataset.t]=+v});const o={date:tDate,lines,note:$('#t-note').value.trim(),chk:{...(tChk?tChk.v:{})},by:me||null,at:new Date().toISOString()};const miss=TCHK_ALL.filter(x=>!o.chk[x.id]);const old=lebihan[tDate];b.disabled=true;
-    try{await db.doc('lebihan/'+tDate).set(o);lebihan[tDate]=o;const nm=id=>(catalog.find(i=>i.id===id)||{}).name||id;const ws=Object.entries(lines).filter(([,l])=>+l.buang>0);logIt(old?'Tutup kedai dikemas kini':'Tutup kedai direkod',dmy(tDate)+': '+Object.keys(lines).length+' item ada baki/buang'+(ws.length?'; dibuang: '+ws.map(([id,l])=>nm(id)+' '+l.buang).join(', '):'')+'; checklist '+(TCHK_ALL.length-miss.length)+'/'+TCHK_ALL.length+(miss.length?' (tak ditanda: '+miss.map(x=>x.t).join(', ')+')':''));toast('Tutup kedai disimpan');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
+  if(a==='chkEdit'){keepT();chkEdit=JSON.parse(JSON.stringify(chkDef()));render();scrollTo(0,0);return}
+  if(chkEdit&&a&&a.startsWith('ce')){const gi=+b.dataset.gi,ii=+b.dataset.ii;
+    if(a==='ceX'){chkEdit=null;render();return}
+    if(a==='ceAdd'){chkEdit[gi].items.push({id:uid(),t:''});render();const r=document.querySelectorAll(`[data-ce="t"][data-gi="${gi}"]`);r[r.length-1]?.focus();return}
+    if(a==='ceRm'){chkEdit[gi].items.splice(ii,1);render();return}
+    if(a==='ceUp'){const it=chkEdit[gi].items;[it[ii-1],it[ii]]=[it[ii],it[ii-1]];render();return}
+    if(a==='ceRmG'){chkEdit.splice(gi,1);render();return}
+    if(a==='ceAddG'){chkEdit.push({c:'Bahagian baru',items:[{id:uid(),t:''}]});render();return}
+    if(a==='ceReset'){chkEdit=TCHK_DEF.map(([c,its],ci)=>({c,items:its.map((t,ti)=>({id:'c'+ci+'_'+ti,t}))}));render();return}
+    if(a==='ceSave'){const list=chkEdit.map(g=>({c:(g.c||'').trim()||'Lain-lain',items:g.items.map(x=>({id:x.id,t:(x.t||'').trim()})).filter(x=>x.t)})).filter(g=>g.items.length);if(!list.length){toast('Checklist tak boleh kosong');return}
+      b.disabled=true;try{const o={date:'9999-12-31',list,by:me||null,at:new Date().toISOString()};await db.doc('lebihan/config-checklist').set(o);lebihan['config-checklist']=o;logIt('Tutup: checklist dikemas kini',list.map(g=>g.c+' ('+g.items.length+'): '+g.items.map(x=>x.t).join(', ')).join(' | '));chkEdit=null;toast('Checklist disimpan');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
+  }
+  if(a==='tAll'){const ci=+b.dataset.c;const ids=chkDef()[ci].items.map(x=>x.id);const all=ids.every(x=>tChk.v[x]);ids.forEach(x=>tChk.v[x]=!all);keepT();render();return}
+  if(a==='saveT'){const nk0=chkAll().filter(x=>tChk&&tChk.v[x.id]).length;if(nk0<chkAll().length&&!tWarn){tWarn=true;keepT();render();return}tWarn=false;const lines={};document.querySelectorAll('[data-t]').forEach(inp=>{const v=inp.value.replace(',','.').trim();if(v==='')return;(lines[inp.dataset.id]=lines[inp.dataset.id]||{})[inp.dataset.t]=+v});const o={date:tDate,lines,note:$('#t-note').value.trim(),chk:{...(tChk?tChk.v:{})},by:me||null,at:new Date().toISOString()};const miss=chkAll().filter(x=>!o.chk[x.id]);const old=lebihan[tDate];b.disabled=true;
+    try{await db.doc('lebihan/'+tDate).set(o);lebihan[tDate]=o;const nm=id=>(catalog.find(i=>i.id===id)||{}).name||id;const ws=Object.entries(lines).filter(([,l])=>+l.buang>0);logIt(old?'Tutup kedai dikemas kini':'Tutup kedai direkod',dmy(tDate)+': '+Object.keys(lines).length+' item ada baki/buang'+(ws.length?'; dibuang: '+ws.map(([id,l])=>nm(id)+' '+l.buang).join(', '):'')+'; checklist '+(chkAll().length-miss.length)+'/'+chkAll().length+(miss.length?' (tak ditanda: '+miss.map(x=>x.t).join(', ')+')':''));toast('Tutup kedai disimpan');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
   if(a==='logF'){logFilter=b.dataset.k;render();return}
   if(a==='export'){exportMonth(b.dataset.m,b);return}
   if(a==='jDay'){jDate=addDays(jDate,+b.dataset.n);render();return}
@@ -1052,7 +1076,7 @@ document.addEventListener('click',async e=>{
   if(a==='saveList'){const items=editCat.filter(i=>i.name.trim()).map(i=>({id:i.id,name:i.name.trim(),unit:i.unit,cat:i.cat,src:i.src||'ck',price:+String(i.price??'').replace(',','.')||0}));try{await db.doc('config/catalog').set({items});logIt('Tetapan item dikemas kini',items.length+' item; '+items.filter(i=>(i.src||'ck')==='ck'&&i.price).map(i=>i.name+' '+rm(i.price)).slice(0,30).join(', '));editCat=null;toast('Senarai disimpan')}catch(err){toast('Gagal simpan: '+err.message)}return}
 });
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.enter!==undefined){e.preventDefault();document.querySelector(`[data-a="quickAdd"][data-ci="${t.dataset.enter}"]`)?.click()}});
-addEventListener('hashchange',()=>{document.body.classList.remove('menu-open');view=(location.hash||'#utama').slice(1);if(view==='pengguna')usersAll=null;if(view!=='senarai')editCat=null;if(view!=='supplier')editSup=null;payFor=null;if(view!=='gaji')editW=null;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{document.body.classList.remove('menu-open');chkEdit=null;view=(location.hash||'#utama').slice(1);if(view==='pengguna')usersAll=null;if(view!=='senarai')editCat=null;if(view!=='supplier')editSup=null;payFor=null;if(view!=='gaji')editW=null;render();scrollTo(0,0)});
 
 /* ---------- data ---------- */
 render();
