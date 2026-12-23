@@ -235,6 +235,17 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
 .chk{padding:4px 0}.chk-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.chk-h b{flex:1}.chk-h .num{font-size:13px;color:var(--muted);font-weight:600}.chk-h .num.ok{color:var(--pandan)}
 .chk-i{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}.chk-i:last-child{border:0}
 .chk-i input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--pandan)}.chk-i.on span{color:var(--muted);text-decoration:line-through}
+
+.sdir{display:grid;gap:10px}@media (min-width:1000px){.sdir{grid-template-columns:repeat(2,minmax(0,1fr))}.sdir .main,.sdir-h{grid-column:1/-1}}
+.sdir-h{margin-top:8px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);min-width:0}.scard .actions{margin-top:8px}.scard .actions:empty{display:none}
+.scard.main{border:1px solid var(--pandan);border-left:4px solid var(--pandan)}
+.sc-top{display:flex;gap:12px;align-items:center}.sc-ic{flex:none;width:40px;height:40px;border-radius:10px;background:var(--pandan-soft);color:var(--pandan);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}.main .sc-ic{background:var(--pandan);color:#fff}
+.sc-n{flex:1;min-width:0;display:flex;flex-direction:column}.sc-n b{font-size:16px}.sc-n span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-r{text-align:right;display:flex;flex-direction:column}.sc-r span{font-size:11px;color:var(--muted)}
+.sc-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.sc-st div{background:var(--bg);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column}.sc-st span{font-size:11px;color:var(--muted)}.sc-st b{font-size:16px}
+.sc-st b{white-space:nowrap}@media (max-width:560px){.sc-st b{font-size:13.5px}.sc-st div{padding:7px 8px}}
+.sc-it{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sc-it span{font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 9px}.sc-it i{font-style:normal;color:var(--muted)}
 </style>
 
 </head>
@@ -249,7 +260,7 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
       <a href="#utama" data-v="utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Utama</a>
       <a href="#tutup" data-v="tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18M5 11V7a7 7 0 0 1 14 0v4M4 11l1 9h14l1-9"/></svg>Tutup Kedai</a>
     </div>
-    <div class="grp"><span class="gl">Supplier &amp; belian</span>
+    <div class="grp"><span class="gl">Supplier</span>
       <a href="#po" data-v="po"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>PO ST Rosyam</a>
       <a href="#resit" data-v="resit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Resit &amp; Invois<span class="badge" id="bdgResit" hidden></span></a>
       <a class="adm" hidden href="#supplier" data-v="supplier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h13v10H1zM14 10h4l4 4v3h-8z"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>Supplier<span class="badge" id="bdgSup" hidden></span></a>
@@ -461,17 +472,35 @@ function vSup(){
   const ckUn=pos.filter(p=>!paidOf(p._id));const ckEst=ckUn.reduce((s,p)=>s+poEst(p),0);
   const mk=ymd(new Date()).slice(0,7);const spend=n=>resits.filter(r=>(r.supplier||'').trim().toLowerCase()===n.trim().toLowerCase()&&(r.date||'').startsWith(mk)).reduce((s,r)=>s+(+r.total||0),0);
   const list=editSup||suppliers.map(x=>({...x,items:itemsOf(x)}));editSup=list;
-  let h=`<h2>Supplier <span class="lock">Admin sahaja</span></h2><p class="sub">Senarai supplier. Nama di sini muncul sebagai pilihan dalam borang Resit &amp; Invois, supaya staff tak taip nama berbeza.</p>
-  <div class="panel">${(()=>{const rows=list.map((x,ix)=>({x,ix}));if(!rows.length)return '<div class="empty">Belum ada supplier. Tambah ST Rosyam, packaging, ayam, telur, ais, gas.</div>';const groups=[...SUPCAT,''].map(c=>({c,r:rows.filter(o=>(supCat(o.x)||'')===c)})).filter(g=>g.r.length);return groups.map(g=>`<div class="supgrp">${g.c?catLabel(g.c):'Belum pilih kategori'} <span>${g.r.length}</span></div>`+g.r.map(({x,ix})=>`<div class="row" style="flex-wrap:wrap;align-items:flex-end">
+  const supName=x=>supCat(x)==='Central Kitchen'&&(!x.name||/central kitchen/i.test(x.name))?CKN:x.name;
+  let h=`<h2>Supplier</h2><p class="sub">Semua pembekal kedai. ${CKN} ialah supplier utama (order melalui PO). Supplier lain direkod melalui resit.</p>`;
+  if(!supEdit){
+   const ckS=suppliers.find(x=>supCat(x)==='Central Kitchen')||{name:CKN,cat:'Central Kitchen'};
+   const poM=pos.filter(p=>(p.forDate||p.date||'').startsWith(mk));const ckSpend=poM.reduce((a,p)=>a+poEst(p),0);
+   const others=suppliers.filter(x=>x!==ckS&&supCat(x)!=='Central Kitchen');
+   const owedOf=n=>owed.filter(r=>(r.supplier||'').trim().toLowerCase()===(n||'').trim().toLowerCase()).reduce((a,r)=>a+(+r.total||0),0);
+   const tel=ph=>{let n=(ph||'').replace(/\D/g,'');if(n.startsWith('0'))n='6'+n;return n};
+   const nAll=others.length+1,totM=ckSpend+others.reduce((a,x)=>a+spend(x.name),0);
+   h+=`<div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="kt">Supplier aktif</div><div class="kv num">${nAll}</div><div class="ks">${SUPCAT.filter(c=>c===ckS.cat||others.some(x=>supCat(x)===c)).length} kategori</div></div><div class="kpi"><div class="kt">Belanja bulan ini</div><div class="kv num">${fmtRM(totM)}</div><div class="ks">${CKN} ${totM?Math.round(ckSpend/totM*100):0}%</div></div><div class="kpi"><div class="kt">Belum bayar</div><div class="kv num">${fmtRM(ckEst+owed.reduce((a,r)=>a+(+r.total||0),0))}</div><div class="ks">${ckUn.length} PO · ${owed.length} invois</div></div></div>`;
+   h+=`<div class="sdir"><div class="scard main"><div class="sc-top"><span class="sc-ic">ST</span><div class="sc-n"><b>${esc(supName(ckS))}</b><span>Supplier utama · lauk &amp; sambal${ckS.phone?' · '+esc(ckS.phone):''}</span></div><span class="pill sent">Melalui PO</span></div>
+    <div class="sc-st"><div><span>PO bulan ini</span><b class="num">${poM.length}</b></div><div><span>Anggaran belanja</span><b class="num">${fmtRM(ckSpend)}</b></div><div><span>Belum bayar</span><b class="num" style="${ckUn.length?'color:var(--sambal)':''}">${ckUn.length} PO</b></div></div>
+    <div class="actions"><a class="btn pri sm" href="#po">Buat PO</a>${ckS.phone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(ckS.phone)}">WhatsApp</a>`:''}<a class="btn sm" href="#sbayar">Rekod bayaran</a></div></div>`;
+   SUPCAT.filter(c=>c!=='Central Kitchen').concat(['']).forEach(c=>{const xs=others.filter(x=>(supCat(x)||'')===c);if(!xs.length)return;
+    h+=`<div class="supgrp sdir-h">${c?catLabel(c):'Belum pilih kategori'} <span>${xs.length}</span></div>`+xs.map(x=>{const it=(x.items||itemsOf(x)).filter(i=>i.n);const ow=owedOf(x.name);return `<div class="scard"><div class="sc-top"><span class="sc-ic">${esc((x.name||'?').slice(0,2).toUpperCase())}</span><div class="sc-n"><b>${esc(x.name)}</b><span>${esc(x.company||'')}${x.company&&x.phone?' · ':''}${esc(x.phone||'')}</span></div><div class="sc-r"><b class="num">${fmtRM(spend(x.name))}</b><span>bulan ini</span></div></div>${it.length?`<div class="sc-it">${it.slice(0,6).map(i=>`<span>${esc(i.n)}${i.p!==''&&i.p!=null?` <i class="num">RM${esc(String(i.p))}${i.u?'/'+esc(i.u):''}</i>`:''}</span>`).join('')}${it.length>6?`<span>+${it.length-6} lagi</span>`:''}</div>`:''}<div class="actions">${ow?`<span class="pill" style="background:var(--sambal-soft);color:var(--sambal)">Hutang ${fmtRM(ow)}</span>`:''}${x.phone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(x.phone)}">WhatsApp</a>`:''}</div></div>`}).join('')});
+   h+=`</div><div class="actions" style="margin-top:12px"><button class="btn" data-a="supEdit">✎ Tambah / edit supplier</button></div><h2 id="sbayar">Bayaran</h2>`;
+  }else{
+   h+=`<div class="note">Mod edit. Tukar butiran, kemudian tekan <b>Simpan senarai supplier</b>.</div>`;
+   h+=`  <div class="panel">${(()=>{const rows=list.map((x,ix)=>({x,ix}));if(!rows.length)return '<div class="empty">Belum ada supplier. Tambah ST Rosyam, packaging, ayam, telur, ais, gas.</div>';const groups=[...SUPCAT,''].map(c=>({c,r:rows.filter(o=>(supCat(o.x)||'')===c)})).filter(g=>g.r.length);return groups.map(g=>`<div class="supgrp">${g.c?catLabel(g.c):'Belum pilih kategori'} <span>${g.r.length}</span></div>`+g.r.map(({x,ix})=>`<div class="row" style="flex-wrap:wrap;align-items:flex-end">
     <label class="f" style="flex:1 1 150px">Kategori<select id="sk-${x.id}" data-es="cat" data-ix="${ix}"><option value="">— Pilih —</option>${SUPCAT.map(c=>`<option value="${c}"${supCat(x)===c?' selected':''}>${catLabel(c)}</option>`).join('')}</select></label>
     <label class="f" style="flex:1 1 140px">Nama ringkas<input id="sn-${x.id}" data-es="name" data-ix="${ix}" value="${esc(x.name)}" placeholder="cth: Gas Ali"></label>
     <label class="f" style="flex:1 1 170px">Syarikat / organisasi<input id="sc-${x.id}" data-es="company" data-ix="${ix}" value="${esc(x.company||'')}" placeholder="cth: Ali Gas Enterprise"></label>
     <label class="f" style="flex:1 1 130px">No. telefon<input id="st-${x.id}" data-es="phone" data-ix="${ix}" inputmode="tel" value="${esc(x.phone||'')}" placeholder="01x-xxx xxxx"></label>
     <span style="display:flex;gap:6px;align-items:center;padding-bottom:2px">${x.phone?`<button class="btn sm" data-a="copyPhone" data-p="${esc(x.phone)}">Salin no.</button>`:''}<span class="num" style="font-size:12px;color:var(--muted);min-width:5.5rem;text-align:right" title="Belanja bulan ini">${x.name?rm(spend(x.name)):''}</span><button class="btn sm warn" data-a="rmSup" data-ix="${ix}" aria-label="Buang supplier">×</button></span>
     <div class="bahan"><div class="bh">Bahan dibekal <span>${(x.items||[]).filter(i=>i.n).length}</span></div>${(x.items||[]).map((it,bx)=>`<div class="brow"><input id="sbn-${x.id}-${bx}" data-eb="n" data-ix="${ix}" data-bx="${bx}" value="${esc(it.n||'')}" placeholder="Nama bahan, cth: santan" aria-label="Nama bahan"><input id="sbu-${x.id}-${bx}" data-eb="u" data-ix="${ix}" data-bx="${bx}" value="${esc(it.u||'')}" placeholder="Unit" aria-label="Unit" class="bu"><input id="sbp-${x.id}-${bx}" data-eb="p" data-ix="${ix}" data-bx="${bx}" value="${esc(it.p??'')}" inputmode="decimal" placeholder="RM" aria-label="Harga seunit" class="bp"><button class="btn sm warn" data-a="rmBahan" data-ix="${ix}" data-bx="${bx}" aria-label="Buang bahan">×</button></div>`).join('')}<button class="btn sm" data-a="addBahan" data-ix="${ix}">+ Tambah bahan</button></div></div>`).join('')).join('')})()}</div>
-  <div class="actions"><button class="btn" data-a="addSup">+ Tambah supplier</button><button class="btn pri" data-a="saveSup">Simpan senarai supplier</button></div>
-  <p class="sub" style="margin-top:6px">Angka kanan = belanja bulan ini ikut resit.</p>
-  <h2>Bayaran</h2><p class="sub">Supplier lain dibayar terus dan direkod melalui resit. Hanya ST Rosyam (dan invois yang ditanda hutang) muncul di sini.</p>
+  <div class="actions"><button class="btn" data-a="addSup">+ Tambah supplier</button><button class="btn" data-a="supEditX">Batal</button><button class="btn pri" data-a="saveSup">Simpan senarai supplier</button></div>`;
+   $('#main').innerHTML=h;bar('');return;
+  }
+  h+=`<p class="sub">Supplier lain dibayar terus dan direkod melalui resit. Hanya ST Rosyam (dan invois yang ditanda hutang) muncul di sini.</p>
   <div class="panel tbl"><table><thead><tr><th>Supplier</th><th class="r">Belum bayar</th><th class="r">Jumlah hutang</th></tr></thead><tbody>
    <tr><td>ST Rosyam</td><td class="r num">${ckUn.length} PO</td><td class="r num">${ckEst?rm(ckEst):(ckUn.length?'ikut invois':'—')}</td></tr>
    ${Object.entries(bySup).map(([k,rs])=>`<tr><td>${esc(k)}</td><td class="r num">${rs.length} invois</td><td class="r num">${rm(rs.reduce((s,r)=>s+(+r.total||0),0))}</td></tr>`).join('')}
@@ -568,7 +597,7 @@ const TCHK=[['Kebersihan',['Dapur & tungku gas dilap bersih','Lantai disapu & di
  ['Keselamatan',['Gas ditutup di kepala tong','Dapur, rice cooker & periuk elektrik dimatikan','Kipas, lampu & aircond ditutup','Pintu belakang & tingkap dikunci','Grill & pintu depan dikunci']],
  ['Tunai & sistem',['Duit laci dikira & diisi di Jualan & Tunai','Float ditinggal dalam laci','Closing FeedMe dibuat']]];
 const TCHK_ALL=TCHK.flatMap(([c,its],ci)=>its.map((t,ti)=>({id:'c'+ci+'_'+ti,c,t})));
-let tChk=null,tWarn=false;
+let supEdit=false,tChk=null,tWarn=false;
 function keepT(){const L=lebihan[tDate]=lebihan[tDate]||{date:tDate};const ln={};document.querySelectorAll('[data-t]').forEach(inp=>{const v=inp.value.replace(',','.').trim();if(v==='')return;(ln[inp.dataset.id]=ln[inp.dataset.id]||{})[inp.dataset.t]=v});if(document.querySelector('[data-t]'))L.lines=ln;const n=document.getElementById('t-note');if(n)L.note=n.value}
 function vTutup(){
   const ck=catalog.filter(i=>(i.src||'ck')==='ck');const L=lebihan[tDate]||{};const lines=L.lines||{};
@@ -953,9 +982,11 @@ document.addEventListener('click',async e=>{
   if(a==='copyPhone'){copy(b.dataset.p);return}
   if(a==='addBahan'){const s=editSup[+b.dataset.ix];(s.items=s.items||[]).push({n:'',u:'',p:''});render();document.getElementById('sbn-'+s.id+'-'+(s.items.length-1))?.focus();return}
   if(a==='rmBahan'){editSup[+b.dataset.ix].items.splice(+b.dataset.bx,1);render();return}
+  if(a==='supEdit'){supEdit=true;editSup=null;render();scrollTo(0,0);return}
+  if(a==='supEditX'){supEdit=false;editSup=null;render();return}
   if(a==='addSup'){editSup.push({id:uid(),cat:'',name:'',company:'',phone:'',supplies:'',items:[{n:'',u:'',p:''}]});render();const l=editSup[editSup.length-1];document.getElementById('sn-'+l.id)?.focus();return}
   if(a==='rmSup'){editSup.splice(+b.dataset.ix,1);render();return}
-  if(a==='saveSup'){const list=editSup.filter(x=>x.name.trim()).map(x=>({id:x.id,cat:supCat(x),name:x.name.trim(),company:(x.company||'').trim(),phone:(x.phone||'').trim(),items:(x.items||[]).filter(i=>(i.n||'').trim()).map(i=>({n:i.n.trim(),u:(i.u||'').trim(),p:i.p===''||i.p==null||isNaN(+i.p)?'':+i.p}))})).map(x=>({...x,supplies:x.items.map(i=>i.n).join(', ')}));try{await db.doc('config/suppliers').set({list});logIt('Senarai supplier dikemas kini',list.map(x=>(x.cat?'['+x.cat+'] ':'')+x.name+(x.company?' ('+x.company+')':'')+(x.phone?' '+x.phone:'')+(x.items.length?' — '+x.items.map(i=>i.n+(i.p!==''?' RM'+i.p+(i.u?'/'+i.u:''):'')).join(', '):'')).join('; '));editSup=null;toast('Supplier disimpan')}catch(err){toast('Gagal simpan: '+err.message)}return}
+  if(a==='saveSup'){const list=editSup.filter(x=>x.name.trim()).map(x=>({id:x.id,cat:supCat(x),name:supCat(x)==='Central Kitchen'&&/central kitchen/i.test(x.name)?CKN:x.name.trim(),company:(x.company||'').trim(),phone:(x.phone||'').trim(),items:(x.items||[]).filter(i=>(i.n||'').trim()).map(i=>({n:i.n.trim(),u:(i.u||'').trim(),p:i.p===''||i.p==null||isNaN(+i.p)?'':+i.p}))})).map(x=>({...x,supplies:x.items.map(i=>i.n).join(', ')}));try{await db.doc('config/suppliers').set({list});supEdit=false;logIt('Senarai supplier dikemas kini',list.map(x=>(x.cat?'['+x.cat+'] ':'')+x.name+(x.company?' ('+x.company+')':'')+(x.phone?' '+x.phone:'')+(x.items.length?' — '+x.items.map(i=>i.n+(i.p!==''?' RM'+i.p+(i.u?'/'+i.u:''):'')).join(', '):'')).join('; '));editSup=null;toast('Supplier disimpan');render()}catch(err){toast('Gagal simpan: '+err.message)}return}
   if(a==='saveU'||a==='addU'){const isNew=a==='addU';const d=isNew?{name:$('#nuN').value,pin:$('#nuP').value.trim(),role:$('#nuR').value,active:true}:{id,name:$('#un-'+id).value,pin:$('#up-'+id).value.trim(),role:$('#ur-'+id).value,active:$('#ua-'+id).checked};
     b.disabled=true;try{usersAll=await gs('saveUser',S.token,d);usersAll.forEach(u=>S.names[u.id]=u.name);toast(isNew?d.name+' ditambah':'Disimpan');render()}catch(err){b.disabled=false;toast(err.message)}return}
   if(a==='paySup'){const k=decodeURIComponent(b.dataset.k);const ids=supOwed().filter(r=>(r.supplier||'Tanpa nama').trim()===k&&supSel[r._id]).map(r=>r._id);const key=b.dataset.k;
