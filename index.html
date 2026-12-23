@@ -278,6 +278,15 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
 .kd-cuti{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#e3ecf7;color:#2c5a8a;border-bottom:1px solid var(--line)}.kd-cuti span{flex:1;font-size:13px}
 .kd-mvs{display:flex;gap:10px;flex-wrap:wrap;flex:1 1 100%}
 [data-theme="dark"] .ev.cuti,[data-theme="dark"] .kd-cuti{background:#1d2a3a;color:#9cc2ea}
+
+.hut-hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;display:flex;flex-direction:column;gap:12px}
+.hut-hero>div:first-child{display:flex;flex-direction:column}.hut-hero span{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}.hut-hero b{font-size:30px;color:var(--sambal)}.hut-hero small{color:var(--muted);font-size:13px}
+.hut-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:var(--line)}.hut-bar i{display:block;min-width:6px}
+.hut-lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.hut-lg span{display:flex;flex-direction:column;font-size:12px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted);position:relative;padding-left:14px}.hut-lg span i{position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%}.hut-lg b{font-size:14px;color:var(--fg)}
+@media (max-width:560px){.hut-lg{grid-template-columns:1fr 1fr}}
+.hut-r{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}.hut-r:last-child{border:0}.hut-r .mt-n{flex:1 1 180px}.hut-amt{font-size:16px;min-width:6.5rem;text-align:right}
+@media (max-width:560px){.hut-r .sc-ic{display:none}.hut-r .pill{margin-left:0}.hut-amt{margin-left:auto}}
+.hut-link{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--sambal-soft);color:var(--sambal);text-decoration:none;border:1px solid transparent}.hut-link span:first-child{display:flex;flex-direction:column}.hut-link small{font-size:13px;opacity:.85}.hut-link span:last-child{font-weight:700;white-space:nowrap}
 </style>
 
 </head>
@@ -296,7 +305,8 @@ nav.tabs .gl{align-self:flex-start;text-align:left;padding-left:10px;margin-left
     <div class="grp"><span class="gl">Supplier</span>
       <a href="#po" data-v="po"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>PO ST Rosyam</a>
       <a href="#resit" data-v="resit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Resit &amp; Invois<span class="badge" id="bdgResit" hidden></span></a>
-      <a class="adm" hidden href="#supplier" data-v="supplier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h13v10H1zM14 10h4l4 4v3h-8z"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>Supplier<span class="badge" id="bdgSup" hidden></span></a>
+      <a class="adm" hidden href="#supplier" data-v="supplier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h13v10H1zM14 10h4l4 4v3h-8z"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg>Supplier</a>
+      <a class="adm" hidden href="#hutang" data-v="hutang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Hutang &amp; bayaran<span class="badge" id="bdgSup" hidden></span></a>
     </div>
     <div class="grp grpA" id="grpAdmin" hidden><span class="gl">Kewangan</span>
       <a href="#jualan" data-v="jualan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Jualan &amp; Tunai</a>
@@ -470,10 +480,10 @@ function render(){
   document.querySelectorAll('a[data-v]').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const bd=document.getElementById('bdgResit');if(bd){const n=isAdmin?resits.filter(r=>!r.checked).length:0;bd.hidden=!n;bd.textContent=n}
   {const bf=document.getElementById('bdgFx');if(bf){const n=isAdmin?fxOverdue():0;bf.hidden=!n;bf.textContent=n}}
-  {const bs=document.getElementById('bdgSup');if(bs){const n=isAdmin?pos.filter(p=>!paidOf(p._id)).length+supOwed().length:0;bs.hidden=!n;bs.textContent=n}}
+  {const bs=document.getElementById('bdgSup');if(bs){const n=isAdmin?hutangItems().length:0;bs.hidden=!n;bs.textContent=n}}
   if(isAdmin&&!isOwner()&&view==='pengguna'){$('#main').innerHTML=`<h2>Untuk pemilik sahaja</h2><div class="panel empty">Pengguna dan PIN hanya boleh diurus oleh pemilik. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
-  if(!isAdmin&&['ringkasan','laporan','senarai','gaji','jualan','log','supplier','pengguna'].includes(view)){$('#main').innerHTML=`<h2>Untuk admin sahaja</h2><div class="panel empty">Halaman ini hanya untuk pemilik dan Editor. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
-  ({kalendar:()=>mtEdit?vMtEdit():dcRun?vDC():vKal(),utama:vHome,laporan:vLaporan,pengguna:vUsers,supplier:vSup,tutup:vTutup,log:vLog,jualan:vJual,po:vPO,resit:vResit,ringkasan:vSum,senarai:vList,gaji:vGaji}[view]||vPO)();
+  if(!isAdmin&&['ringkasan','laporan','senarai','gaji','jualan','log','supplier','hutang','pengguna'].includes(view)){$('#main').innerHTML=`<h2>Untuk admin sahaja</h2><div class="panel empty">Halaman ini hanya untuk pemilik dan Editor. <a href="#utama">Kembali ke Utama</a></div>`;bar('');return}
+  ({hutang:()=>{supMode='hutang';vSup()},kalendar:()=>mtEdit?vMtEdit():dcRun?vDC():vKal(),utama:vHome,laporan:vLaporan,pengguna:vUsers,supplier:()=>{supMode='dir';vSup()},tutup:vTutup,log:vLog,jualan:vJual,po:vPO,resit:vResit,ringkasan:vSum,senarai:vList,gaji:vGaji}[view]||vPO)();
 }
 
 function vPO(){
@@ -507,7 +517,8 @@ function vSup(){
   const list=editSup||suppliers.map(x=>({...x,items:itemsOf(x)}));editSup=list;
   const supName=x=>supCat(x)==='Central Kitchen'&&(!x.name||/central kitchen/i.test(x.name))?CKN:x.name;
   let h=`<h2>Supplier</h2><p class="sub">Semua pembekal kedai. ${CKN} ialah supplier utama (order melalui PO). Supplier lain direkod melalui resit.</p>`;
-  if(!supEdit){
+  if(supMode==='hutang'){h=hutangHead()}
+  else if(!supEdit){
    const ckS=suppliers.find(x=>supCat(x)==='Central Kitchen')||{name:CKN,cat:'Central Kitchen'};
    const poM=pos.filter(p=>(p.forDate||p.date||'').startsWith(mk));const ckSpend=poM.reduce((a,p)=>a+poEst(p),0);
    const others=suppliers.filter(x=>x!==ckS&&supCat(x)!=='Central Kitchen');
@@ -517,10 +528,11 @@ function vSup(){
    h+=`<div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="kt">Supplier aktif</div><div class="kv num">${nAll}</div><div class="ks">${SUPCAT.filter(c=>c===ckS.cat||others.some(x=>supCat(x)===c)).length} kategori</div></div><div class="kpi"><div class="kt">Belanja bulan ini</div><div class="kv num">${fmtRM(totM)}</div><div class="ks">${CKN} ${totM?Math.round(ckSpend/totM*100):0}%</div></div><div class="kpi"><div class="kt">Belum bayar</div><div class="kv num">${fmtRM(ckEst+owed.reduce((a,r)=>a+(+r.total||0),0))}</div><div class="ks">${ckUn.length} PO · ${owed.length} invois</div></div></div>`;
    h+=`<div class="sdir"><div class="scard main"><div class="sc-top"><span class="sc-ic">ST</span><div class="sc-n"><b>${esc(supName(ckS))}</b><span>Supplier utama · lauk &amp; sambal${ckS.phone?' · '+esc(ckS.phone):''}</span></div><span class="pill sent">Melalui PO</span></div>
     <div class="sc-st"><div><span>PO bulan ini</span><b class="num">${poM.length}</b></div><div><span>Anggaran belanja</span><b class="num">${fmtRM(ckSpend)}</b></div><div><span>Belum bayar</span><b class="num" style="${ckUn.length?'color:var(--sambal)':''}">${ckUn.length} PO</b></div></div>
-    <div class="actions"><a class="btn pri sm" href="#po">Buat PO</a>${ckS.phone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(ckS.phone)}">WhatsApp</a>`:''}<a class="btn sm" href="#sbayar">Rekod bayaran</a></div></div>`;
+    <div class="actions"><a class="btn pri sm" href="#po">Buat PO</a>${ckS.phone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(ckS.phone)}">WhatsApp</a>`:''}<a class="btn sm" href="#hutang">Hutang &amp; bayaran</a></div></div>`;
    SUPCAT.filter(c=>c!=='Central Kitchen').concat(['']).forEach(c=>{const xs=others.filter(x=>(supCat(x)||'')===c);if(!xs.length)return;
     h+=`<div class="supgrp sdir-h">${c?catLabel(c):'Belum pilih kategori'} <span>${xs.length}</span></div>`+xs.map(x=>{const it=(x.items||itemsOf(x)).filter(i=>i.n);const ow=owedOf(x.name);return `<div class="scard"><div class="sc-top"><span class="sc-ic">${esc((x.name||'?').slice(0,2).toUpperCase())}</span><div class="sc-n"><b>${esc(x.name)}</b><span>${esc(x.company||'')}${x.company&&x.phone?' · ':''}${esc(x.phone||'')}</span></div><div class="sc-r"><b class="num">${fmtRM(spend(x.name))}</b><span>bulan ini</span></div></div>${it.length?`<div class="sc-it">${it.slice(0,6).map(i=>`<span>${esc(i.n)}${i.p!==''&&i.p!=null?` <i class="num">RM${esc(String(i.p))}${i.u?'/'+esc(i.u):''}</i>`:''}</span>`).join('')}${it.length>6?`<span>+${it.length-6} lagi</span>`:''}</div>`:''}<div class="actions">${ow?`<span class="pill" style="background:var(--sambal-soft);color:var(--sambal)">Hutang ${fmtRM(ow)}</span>`:''}${x.phone?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(x.phone)}">WhatsApp</a>`:''}</div></div>`}).join('')});
-   h+=`</div><div class="actions" style="margin-top:12px"><button class="btn" data-a="supEdit">✎ Tambah / edit supplier</button></div><h2 id="sbayar">Bayaran</h2>`;
+   {const it=hutangItems();const tot=it.reduce((a,x)=>a+x.amt,0);h+=`</div><div class="actions" style="margin-top:12px"><button class="btn" data-a="supEdit">✎ Tambah / edit supplier</button></div>${it.length?`<a class="hut-link" href="#hutang"><span><b>Hutang belum bayar ${fmtRM(tot)}</b><small>${it.length} tertunggak · paling lama ${it[0].age} hari</small></span><span>Lihat &amp; bayar ›</span></a>`:''}`}
+   $('#main').innerHTML=h;bar('');return;
   }else{
    h+=`<div class="note">Mod edit. Tukar butiran, kemudian tekan <b>Simpan senarai supplier</b>.</div>`;
    h+=`  <div class="panel">${(()=>{const rows=list.map((x,ix)=>({x,ix}));if(!rows.length)return '<div class="empty">Belum ada supplier. Tambah ST Rosyam, packaging, ayam, telur, ais, gas.</div>';const groups=[...SUPCAT,''].map(c=>({c,r:rows.filter(o=>(supCat(o.x)||'')===c)})).filter(g=>g.r.length);return groups.map(g=>`<div class="supgrp">${g.c?catLabel(g.c):'Belum pilih kategori'} <span>${g.r.length}</span></div>`+g.r.map(({x,ix})=>`<div class="row" style="flex-wrap:wrap;align-items:flex-end">
@@ -533,14 +545,9 @@ function vSup(){
   <div class="actions"><button class="btn" data-a="addSup">+ Tambah supplier</button><button class="btn" data-a="supEditX">Batal</button><button class="btn pri" data-a="saveSup">Simpan senarai supplier</button></div>`;
    $('#main').innerHTML=h;bar('');return;
   }
-  h+=`<p class="sub">Supplier lain dibayar terus dan direkod melalui resit. Hanya ST Rosyam (dan invois yang ditanda hutang) muncul di sini.</p>
-  <div class="panel tbl"><table><thead><tr><th>Supplier</th><th class="r">Belum bayar</th><th class="r">Jumlah hutang</th></tr></thead><tbody>
-   <tr><td>ST Rosyam</td><td class="r num">${ckUn.length} PO</td><td class="r num">${ckEst?rm(ckEst):(ckUn.length?'ikut invois':'—')}</td></tr>
-   ${Object.entries(bySup).map(([k,rs])=>`<tr><td>${esc(k)}</td><td class="r num">${rs.length} invois</td><td class="r num">${rm(rs.reduce((s,r)=>s+(+r.total||0),0))}</td></tr>`).join('')}
-  </tbody><tfoot><tr><td>Jumlah</td><td></td><td class="r num">${rm(ckEst+owed.reduce((s,r)=>s+(+r.total||0),0))}${ckUn.length&&!ckEst?' + ST Rosyam':''}</td></tr></tfoot></table></div>
-  ${ckPayPanel()}`;
+  h+=`${ckPayPanel()}`;
   Object.entries(bySup).forEach(([k,rs])=>{rs.forEach(r=>{if(supSel[r._id]===undefined)supSel[r._id]=true});const sel=rs.filter(r=>supSel[r._id]);const tot=sel.reduce((s,r)=>s+(+r.total||0),0);const key=encodeURIComponent(k);
-    h+=`<h2>${esc(k)}</h2><div class="panel">${rs.sort((a,b)=>a.date<b.date?-1:1).map(r=>`<label class="row" style="cursor:pointer"><input type="checkbox" id="sp-${r._id}" data-sp="${r._id}" ${supSel[r._id]?'checked':''}><span class="name">${dmy(r.date)} <span style="color:var(--muted);font-size:13px">${esc(r.items||'')}</span></span><span class="num">${rm(r.total)}</span></label>`).join('')}</div>
+    h+=`<h2 id="pay-${key}">${esc(k)}</h2><div class="panel">${rs.sort((a,b)=>a.date<b.date?-1:1).map(r=>`<label class="row" style="cursor:pointer"><input type="checkbox" id="sp-${r._id}" data-sp="${r._id}" ${supSel[r._id]?'checked':''}><span class="name">${dmy(r.date)} <span style="color:var(--muted);font-size:13px">${esc(r.items||'')}</span></span><span class="num">${rm(r.total)}</span></label>`).join('')}</div>
     <div class="panel" style="padding:12px;margin-top:10px"><div class="grid">
      <label class="f">Amaun dibayar (RM)<input id="sa-${key}" inputmode="decimal" value="${tot.toFixed(2)}"></label>
      <label class="f">Kaedah<select id="sm-${key}">${Object.entries(GPAY).map(([a,v])=>`<option value="${a}">${v}</option>`).join('')}</select></label>
@@ -553,6 +560,20 @@ function vSup(){
   if(recent.length)h+=`<h3>Bayaran supplier terkini</h3><div class="panel">${recent.map(b=>`<div class="card"><div class="head"><span><b>${esc(b.supplier)}</b> · <span class="num">${rm(b.amount)}</span> · ${esc(GPAY[b.method]||'')} · ${dmy(b.date)}${b.ref?' · '+esc(b.ref):''} <span style="color:var(--muted);font-size:13px">· ${(b.resitIds||[]).length} invois · ${esc(who(b.by))}</span></span>${delSup===b._id?`<button class="btn sm warn" data-a="delSup" data-id="${b._id}">Sah batal?</button>`:`<button class="btn sm warn" data-a="askDelSup" data-id="${b._id}">Batal</button>`}</div></div>`).join('')}</div>`;
   $('#main').innerHTML=h;bar('');
 }
+let supMode='dir';
+function hutangItems(){const t=ymd(new Date());const age=d=>Math.max(0,Math.round((new Date(t+'T00:00:00')-new Date(d+'T00:00:00'))/864e5));const out=[];const wk={};
+  pos.filter(p=>!paidOf(p._id)).forEach(p=>{const d=p.forDate||p.date;if(d>t)return;const w=mondayOf(new Date(d+'T00:00:00'));(wk[w]=wk[w]||[]).push(p)});
+  Object.entries(wk).forEach(([w,ps])=>{const old=ps.map(p=>p.forDate||p.date).sort()[0];const amt=ps.reduce((a,p)=>a+poEst(p),0);const np=ps.some(p=>p.lines.some(l=>!priceOf(l)));out.push({sup:CKN,ck:1,w,desc:`Minggu ${dmy(w).slice(0,5)} – ${dmy(addDays(w,6))} · ${ps.length} PO`,amt,est:1,np,old,age:age(old)})});
+  const bs={};supOwed().forEach(r=>{const k=(r.supplier||'Tanpa nama').trim();(bs[k]=bs[k]||[]).push(r)});
+  Object.entries(bs).forEach(([k,rs])=>{const old=rs.map(r=>r.date).sort()[0];out.push({sup:k,key:encodeURIComponent(k),desc:`${rs.length} invois kredit`,amt:rs.reduce((a,r)=>a+(+r.total||0),0),old,age:age(old)})});
+  return out.sort((a,b)=>b.age-a.age)}
+function hutangHead(){const it=hutangItems();const tot=it.reduce((a,x)=>a+x.amt,0);const B=[['0–7 hari',0,7,'var(--pandan)'],['8–14 hari',8,14,'#e0a100'],['15–30 hari',15,30,'#d9682b'],['> 30 hari',31,1e9,'var(--sambal)']].map(([l,a,b,c])=>{const xs=it.filter(x=>x.age>=a&&x.age<=b);return{l,c,amt:xs.reduce((s,x)=>s+x.amt,0),n:xs.length}});
+  const ageP=x=>`<span class="pill" style="background:${x.age>30?'var(--sambal-soft)':x.age>14?'#fbe3d5':x.age>7?'#fdf0d5':'var(--pandan-soft)'};color:${x.age>30?'var(--sambal)':x.age>14?'#a44a17':x.age>7?'#8a5a00':'var(--pandan)'}">${x.age} hari</span>`;
+  let h=`<h2>Hutang &amp; bayaran</h2><p class="sub">Semua yang kedai belum bayar, paling lama di atas. Tekan <b>Bayar</b> untuk rekod bayaran.</p>`;
+  if(!it.length)return h+`<div class="panel empty">Tiada hutang tertunggak ✓</div>`;
+  h+=`<div class="hut-hero"><div><span>Jumlah belum bayar</span><b class="num">${fmtRM(tot)}</b><small>${new Set(it.map(x=>x.sup)).size} supplier · paling lama ${it[0].age} hari${it.some(x=>x.np)?' · anggaran (ada item tiada harga)':''}</small></div><div class="hut-bar">${B.filter(b=>b.amt>0).map(b=>`<i style="flex:${b.amt};background:${b.c}" title="${b.l}: ${fmtRM(b.amt)}"></i>`).join('')}</div><div class="hut-lg">${B.map(b=>`<span><i style="background:${b.c}"></i>${b.l}<b class="num">${b.amt?fmtRM(b.amt):'—'}</b></span>`).join('')}</div></div>`;
+  h+=`<div class="panel hut-list">${it.map(x=>`<div class="hut-r"><span class="sc-ic">${esc(x.sup.slice(0,2).toUpperCase())}</span><div class="mt-n"><b>${esc(x.sup)}</b><span>${x.desc} · sejak ${dmy(x.old)}${x.np?' · <span style="color:var(--sambal)">anggaran</span>':''}</span></div>${ageP(x)}<b class="num hut-amt">${fmtRM(x.amt)}</b><button class="btn sm pri" data-a="hutPay" ${x.ck?`data-w="${x.w}"`:`data-k="${x.key}"`}>Bayar</button></div>`).join('')}</div><h2 style="margin-top:28px">Rekod bayaran</h2>`;
+  return h}
 function ckPayPanel(){
   const unpaid=pos.filter(p=>!paidOf(p._id)).sort((a,b)=>(a.forDate||a.date)<(b.forDate||b.date)?-1:1);
   if(!ckWeek)ckWeek=unpaid.length?mondayOf(new Date((unpaid[0].forDate||unpaid[0].date)+'T00:00:00')):mondayOf(new Date());
@@ -563,7 +584,7 @@ function ckPayPanel(){
   const sel=open.filter(p=>ckSel[p._id]);const est=sel.reduce((s,p)=>s+poEst(p),0);
   const pays=bayarck.filter(b=>b.weekStart===ckWeek);
   const totalUn=unpaid.length;
-  let h=`<h2>ST Rosyam</h2><p class="sub">Satu bayaran untuk semua PO dalam seminggu. Kos dibahagi ikut hari untuk Untung Rugi.</p>
+  let h=`<h2 id="pay-ck">ST Rosyam</h2><p class="sub">Satu bayaran untuk semua PO dalam seminggu. Kos dibahagi ikut hari untuk Untung Rugi.</p>
   ${totalUn?`<div class="note" style="background:var(--sambal-soft);color:var(--sambal);margin-bottom:10px"><b>${totalUn} PO belum dibayar</b> secara keseluruhan</div>`:''}
   <div class="wk"><button class="btn sm" data-a="ckW" data-n="-7">‹ Lepas</button><b>${dmy(ckWeek).slice(0,5)} – ${dmy(end)}</b><button class="btn sm" data-a="ckW" data-n="7">Depan ›</button></div><div class="panel">`;
   h+=inWeek.length?inWeek.map(p=>{const b=paidOf(p._id);return `<label class="row" style="cursor:${b?'default':'pointer'}"><input type="checkbox" id="ck-${p._id}" data-ck="${p._id}" ${b?'checked disabled':ckSel[p._id]?'checked':''}><span class="name"><b class="num" style="font-weight:500">${esc(p.no)}</b> <span style="color:var(--muted);font-size:13px">untuk ${dmy(p.forDate).slice(0,5)} · ${p.lines.length} item</span></span>${b?'<span class="pill sent">Dibayar</span>':`<span class="num" style="font-size:13px;color:var(--muted)">${poEst(p)?rm(poEst(p)):'—'}</span>`}</label>`}).join(''):`<div class="empty">Tiada PO minggu ini.</div>`;
@@ -903,7 +924,7 @@ function vHome(){const t=ymd(new Date()),tm=addDays(t,1),yd=addDays(t,-1);const 
     <div class="kpi"><div class="kt">Bulan ini</div><div class="kv num">${fmtRM(M.sales)}</div><div class="ks">purata ${fmtRM(M.avg)}/hari</div></div>
     <div class="kpi hero ${M.net>=0?'pos':'neg'}"><div class="kt">Untung bulan ini</div><div class="kv num">${fmtRM(M.net)}</div><div class="ks">margin ${pctOf(M.net,M.sales).toFixed(1)}%</div></div>
    </div><p style="margin:8px 0 0"><a href="#laporan" class="btn sm">Lihat laporan penuh ›</a></p>`;
-   const al=[];if(unchecked)al.push(`<a href="#resit">${unchecked} resit belum disemak</a>`);if(unpaid)al.push(`<a href="#supplier">${unpaid} PO ST Rosyam belum dibayar</a>`);if(unpriced)al.push(`<a href="#senarai">${unpriced} item ST Rosyam tiada harga</a>`);
+   const al=[];if(unchecked)al.push(`<a href="#resit">${unchecked} resit belum disemak</a>`);{const it=hutangItems();if(it.length)al.push(`<a href="#hutang">Hutang supplier ${fmtRM(it.reduce((a,x)=>a+x.amt,0))} belum bayar</a> <span class="sub">— paling lama ${it[0].age} hari (${esc(it[0].sup)})</span>`)}if(unpriced)al.push(`<a href="#senarai">${unpriced} item ST Rosyam tiada harga</a>`);
    {const w0=mondayOf(d);const miss=dayList(w0,yd<w0?w0:yd).filter(x=>x<t&&jual[x]&&salesOf(jual[x])>0&&!attOn(x));if(miss.length)al.push(`<a href="#gaji">Kehadiran belum ditanda: ${miss.map(x=>HARI_PENUH[(new Date(x+'T00:00:00').getDay()+6)%7]).join(', ')}</a>`)}
    {const jm=dayList(addDays(t,-7),yd).filter(x=>!isCuti(x)&&!(jual[x]&&salesOf(jual[x])>0));if(jm.length)al.push(`<a href="#jualan">${jm.length} hari jualan belum diisi (7 hari lepas)</a>`)}
    if(al.length)h+=`<h3>Perlu perhatian</h3><div class="panel alerts">${al.map(x=>`<div>${x}</div>`).join('')}</div>`}
@@ -1103,6 +1124,7 @@ document.addEventListener('click',async e=>{
   if(a==='dcX'){dcRun=null;render();return}
   if(a==='dcAll'){const x0=mtList().find(y=>y.id===dcRun.id);const all=x0.chk.every(c=>dcRun.v[c.id]);x0.chk.forEach(c=>dcRun.v[c.id]=!all);dcRun.warn=false;render();return}
   if(a==='mtDone'){const list=mtList().map(x=>({...x}));const x=list.find(y=>y.id===b.dataset.id);if(!x)return;let extra='';if(b.dataset.fin){const miss=x.chk.filter(c=>!dcRun.v[c.id]);if(miss.length&&!dcRun.warn){dcRun.warn=true;render();return}extra='; checklist '+(x.chk.length-miss.length)+'/'+x.chk.length+(miss.length?' (tak dibuat: '+miss.map(c=>c.t).join(', ')+')':'');x._res={k:x.chk.length-miss.length,n:x.chk.length}}const prev=x.last;x.last=ymd(new Date());x.lastBy=me||null;x.next=null;x.done=[...(x.done||[]),{d:x.last,by:me||null,...(x._res?{r:x._res}:{})}].slice(-40);delete x._res;b.disabled=true;keepT();try{await mtSave(list,'Tutup: penyelenggaraan dibuat',x.n+' pada '+dmy(x.last)+(prev?' (sebelum ni '+dmy(prev)+')':'')+extra);dcRun=null;toast(x.n+' direkod');render()}catch(err){b.disabled=false;toast('Gagal simpan: '+err.message)}return}
+  if(a==='hutPay'){if(b.dataset.w){ckWeek=b.dataset.w;render();setTimeout(()=>document.getElementById('pay-ck')?.scrollIntoView({behavior:'smooth'}),30)}else{const el=document.getElementById('pay-'+b.dataset.k);el?.scrollIntoView({behavior:'smooth'})}return}
   if(a==='calM'){const [Y,M]=calM.split('-').map(Number);const d=new Date(Y,M-1+(+b.dataset.n),1);calM=ymd(d).slice(0,7);render();return}
   if(a==='calToday'){calSel=ymd(new Date());calM=calSel.slice(0,7);render();return}
   if(a==='calSel'){calSel=b.dataset.d;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);render();if(innerWidth<1000)document.querySelector('.kal-day')?.scrollIntoView({behavior:'smooth',block:'start'});return}
